@@ -72,8 +72,12 @@ def custom_exception_handler(exc, context):
         elif isinstance(exc, exceptions.NotFound):
             error_code = "NOT_FOUND"
             message = response.data.get('detail', 'Resource not found.') if isinstance(response.data, dict) else str(response.data)
-        elif isinstance(exc, exceptions.AuthenticationFailed) or isinstance(exc, exceptions.NotAuthenticated):
-            error_code = "UNAUTHORIZED"
+        elif isinstance(exc, (exceptions.AuthenticationFailed, exceptions.NotAuthenticated)):
+            custom_code = getattr(getattr(exc, 'detail', None), 'code', None) or getattr(exc, 'code', None)
+            if custom_code and str(custom_code) not in ('authentication_failed', 'not_authenticated'):
+                error_code = str(custom_code).upper()
+            else:
+                error_code = "UNAUTHORIZED"
             message = response.data.get('detail', 'Authentication credentials were not provided or are invalid.') if isinstance(response.data, dict) else str(response.data)
         elif isinstance(exc, exceptions.PermissionDenied):
             error_code = "FORBIDDEN"

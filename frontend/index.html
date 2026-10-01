@@ -25,9 +25,16 @@
 
       <nav class="main-nav" role="navigation" aria-label="Main Navigation">
         <a href="#/" class="nav-link active">Home</a>
+        <a href="#/dashboard" class="nav-link" id="nav-dashboard-link" style="display: none;">Dashboard</a>
         <a href="#/modules" class="nav-link">Roadmap</a>
         <a href="#/about" class="nav-link">About</a>
       </nav>
+
+      <!-- User Auth State Navigation Widget -->
+      <div id="nav-auth-container" class="nav-auth-wrapper">
+        <a href="#/login" class="btn btn-outline btn-sm" id="btn-nav-login">Sign In</a>
+        <a href="#/register" class="btn btn-primary btn-sm" id="btn-nav-register">Create Account</a>
+      </div>
     </div>
   </header>
 

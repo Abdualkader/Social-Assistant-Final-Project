@@ -193,9 +193,9 @@ The system implements a normalized 3NF relational design across 9 core entities:
 
 * **✅ Week 1:** Project initialization, clean structure, frontend/backend setup, health check API.
 * **✅ Week 2:** Database design, 3NF schema modeling, migrations, admin portal, and seed dataset.
-* **✅ Week 3 (Current):** Backend architecture, API v1 foundation, service layer, serializers, validation, and error envelopes.
-* **⏳ Week 4 (Next):** Authentication and role-based access control (RBAC).
-* **⏳ Week 5:** Parent and child profile module.
+* **✅ Week 3:** Backend architecture, API v1 foundation, service layer, serializers, validation, and error envelopes.
+* **✅ Week 4 (Completed):** Authentication, JWT token lifecycle, password security (PBKDF2/bcrypt), and role-based access control (Parent, Specialist, Admin).
+* **⏳ Week 5 (Next):** Parent and child profile module.
 * **⏳ Week 6:** Activity library.
 * **⏳ Week 7:** Activity assignment and completion tracking.
 * **⏳ Week 8:** Behavior tracking and incident logging.
@@ -210,15 +210,31 @@ The system implements a normalized 3NF relational design across 9 core entities:
 
 ---
 
-## 10. Documentation Reference
+## 10. Automated Testing
 
-* Complete REST API specification (endpoints, request/response schemas, validation rules):  
+Run the full automated test suite (34 passing tests across schema integrity, API endpoints, authentication, and RBAC security):
+```bash
+python backend/manage.py test core api
+```
+* **Core Tests (9 tests):** Validates 3NF database schema, constraints, cascading rules, and seed verification.
+* **API Tests (25 tests):** Validates registration, password strength, duplicate email handling, login credential checks, JWT signature verification, token expiration, profile retrieval, horizontal privilege isolation, and specialist/admin scoping.
+
+---
+
+## 11. Documentation Reference
+
+* Complete REST API specification (endpoints, request/response schemas, validation rules, JWT auth):  
   👉 **[docs/API_DOCUMENTATION.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/API_DOCUMENTATION.md)**
+* Milestone Progress Report (Week 4 - Authentication & RBAC):  
+  👉 **[docs/WEEK_4_PROGRESS_REPORT.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/WEEK_4_PROGRESS_REPORT.md)**
+* Milestone Progress Report (Week 3 - Backend Architecture & API Foundation):  
+  👉 **[docs/WEEK_3_PROGRESS_REPORT.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/WEEK_3_PROGRESS_REPORT.md)**
 * Milestone Progress Report (Weeks 1 & 2):  
   👉 **[docs/WEEK_2_PROGRESS_REPORT.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/WEEK_2_PROGRESS_REPORT.md)**
 * Technical system architecture reference:  
   👉 **[docs/ARCHITECTURE.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/ARCHITECTURE.md)**
 * Master university project specification & 3NF ERD:  
   👉 **[PROJECT_REFERENCE.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/PROJECT_REFERENCE.md)**
+
 
 

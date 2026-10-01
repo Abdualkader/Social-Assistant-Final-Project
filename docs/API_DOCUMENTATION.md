@@ -1,9 +1,10 @@
 # Social Assistant Platform — REST API Documentation (v1)
 
-> **Specification Level:** API Foundation (Week 3)  
+> **Specification Level:** API Foundation & Authentication (Weeks 3 & 4)  
 > **Base URL:** `http://127.0.0.1:8000/api/v1/`  
 > **Protocol:** JSON over HTTP/HTTPS  
-> **Authentication Notice:** Full User & Role Authentication (JWT/RBAC) will be enforced in **Week 4**. In Week 3, foundation endpoints are open in development mode to verify architecture and serializers.
+> **Authentication Scheme:** HTTP Bearer JSON Web Token (`Authorization: Bearer <token>`)  
+> **Authorization Model:** Role-Based Access Control (RBAC: `PARENT`, `SPECIALIST`, `ADMINISTRATOR`)
 
 ---
 
@@ -23,7 +24,7 @@ All endpoints under `/api/v1/` adhere strictly to consistent JSON response envel
 }
 ```
 
-### Error Envelope (`400 Bad Request`, `404 Not Found`, `409 Conflict`, `500 Server Error`)
+### Error Envelope (`400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found`, `409 Conflict`, `500 Server Error`)
 ```json
 {
   "success": false,
@@ -39,244 +40,226 @@ All endpoints under `/api/v1/` adhere strictly to consistent JSON response envel
 
 ### Standard Error Codes
 * `VALIDATION_ERROR` (`400`): Request payload failed field-level or model validation rules.
+* `UNAUTHORIZED` / `INVALID_CREDENTIALS` / `TOKEN_EXPIRED` (`401`): Missing, invalid, expired, or rejected authentication credentials.
+* `FORBIDDEN` (`403`): Access denied by Role-Based Access Control (RBAC) permissions or child profile isolation.
 * `NOT_FOUND` (`404`): The requested resource does not exist.
 * `METHOD_NOT_ALLOWED` (`405`): The HTTP method is not permitted on this route.
-* `INTEGRITY_ERROR` (`409`): Database constraint violation (e.g. duplicate key or invalid foreign key).
-* `UNAUTHORIZED` (`401`): Authentication required (Enforced in Week 4).
-* `FORBIDDEN` (`403`): Access denied by role-based authorization (Enforced in Week 4).
+* `INTEGRITY_ERROR` (`409`): Database constraint violation (e.g. duplicate email).
 * `INTERNAL_SERVER_ERROR` (`500`): Unexpected server error (stack traces hidden from clients).
 
 ---
 
-## 2. API v1 Catalog & Discovery
+## 2. Authentication & Authorization (Week 4)
 
-### `GET /api/v1/`
-Returns the root index of all registered endpoints and current service operational statuses.
+Protected endpoints require the client to supply a valid JWT access token in the standard HTTP Authorization header:
 
-* **Method:** `GET`
-* **Response Sample:**
-```json
-{
-  "success": true,
-  "data": {
-    "version": "v1",
-    "name": "Social Assistant Platform REST API",
-    "status": "operational",
-    "documentation": "/api/v1/docs/",
-    "endpoints": {
-      "health": "/api/v1/health/",
-      "children": "/api/v1/children/",
-      "activities": "/api/v1/activities/",
-      "activity_logs": "/api/v1/activity-logs/",
-      "behavior_logs": "/api/v1/behavior-logs/",
-      "auth_foundation": "/api/v1/auth/",
-      "users_foundation": "/api/v1/users/",
-      "ai_foundation": "/api/v1/ai/",
-      "reports_foundation": "/api/v1/reports/",
-      "community_foundation": "/api/v1/community/"
-    }
-  }
-}
+```http
+Authorization: Bearer <your_jwt_access_token>
 ```
 
-### `GET /api/v1/health/`
-Versioned health check using standardized envelope.
+### Role-Based Access Control (RBAC) Taxonomy
 
-* **Response Sample:**
+| Role | System Identifier | Permissions & Boundaries |
+|---|---|---|
+| **Parent** | `PARENT` | Can register/login, manage own profile, view and create own child profiles, record behavior and activity logs for own children. Cannot access another parent's child data. |
+| **Teacher / Specialist** | `SPECIALIST` | Can register/login, view authorized children linked via approved `SpecialistChildAssignment`, browse developmental activity library, and log observations for assigned children. Cannot create child profiles. |
+| **Administrator** | `ADMINISTRATOR` | Platform supervisor with universal read/write access to all profiles, children, and system audits. Cannot be self-registered publicly. |
+
+---
+
+## 3. Authentication Endpoints
+
+### 3.1 Register User Account
+`POST /api/v1/auth/register/`
+
+Creates a new user profile with secure cryptographic password hashing (PBKDF2/SHA256) and immediately returns an active JWT session.
+
+* **Authorization:** None (Public)
+* **Request Body:**
+```json
+{
+  "name": "Fatima Al-Zahra",
+  "email": "fatima@example.com",
+  "password": "SecurePassword123!",
+  "role": "PARENT",
+  "phone_number": "+966501234567"
+}
+```
+* **Field Validation:**
+  * `name`: Required, min 2 characters.
+  * `email`: Required, valid email format, unique in system.
+  * `password`: Required, min 8 characters, letters and numbers required.
+  * `role`: Required choice: `PARENT` or `SPECIALIST`. (Admin cannot be self-registered).
+* **Response Sample (`201 Created`):**
 ```json
 {
   "success": true,
   "data": {
-    "status": "ok",
-    "version": "1.0.0",
-    "api_version": "v1",
-    "environment": "development"
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "user": {
+      "id": 1,
+      "name": "Fatima Al-Zahra",
+      "first_name": "Fatima",
+      "last_name": "Al-Zahra",
+      "email": "fatima@example.com",
+      "role": "PARENT",
+      "phone_number": "+966501234567",
+      "profile_metadata": {},
+      "created_at": "2026-10-01T20:00:00Z"
+    }
   },
-  "message": "Social Assistant API v1 operational."
+  "message": "User account registered successfully."
 }
 ```
 
-### `GET /api/v1/schema/`
-Returns the automated OpenAPI / Swagger-compatible schema definition.
-
 ---
 
-## 3. Child Management Endpoints
+### 3.2 User Login
+`POST /api/v1/auth/login/`
 
-### `GET /api/v1/children/`
-Retrieves a list of child profiles.
+Authenticates credentials and generates a signed JWT token. Employs generic error responses to prevent user enumeration attacks.
 
-* **Method:** `GET`
-* **Query Parameters:**
-  * `parent_id` *(optional, integer)*: Filter children by parent user ID.
-* **Success Response (`200 OK`):**
+* **Authorization:** None (Public)
+* **Request Body:**
+```json
+{
+  "email": "fatima@example.com",
+  "password": "SecurePassword123!"
+}
+```
+* **Response Sample (`200 OK`):**
 ```json
 {
   "success": true,
-  "data": [
-    {
+  "data": {
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "user": {
       "id": 1,
-      "parent": 2,
-      "parent_name": "Sarah Al-Mansoor",
-      "parent_email": "sarah.parent@example.com",
-      "name": "Rayan",
-      "date_of_birth": "2019-04-12",
-      "diagnosis_info": "LEVEL_2",
-      "diagnosis_display": "Level 2 - Requiring Substantial Support",
-      "developmental_level": "Emerging verbal speech (2-3 word sentences), sensory processing sensitivity",
-      "sensory_notes": "Sensitive to sudden loud sounds (blenders, vacuum). Enjoys deep lap pressure.",
-      "created_at": "2026-10-01T16:48:26.541230Z",
-      "updated_at": "2026-10-01T16:48:26.541249Z"
+      "name": "Fatima Al-Zahra",
+      "email": "fatima@example.com",
+      "role": "PARENT"
     }
-  ],
-  "meta": {
-    "count": 1
+  },
+  "message": "Login successful."
+}
+```
+* **Invalid Credentials Response (`401 Unauthorized`):**
+```json
+{
+  "success": false,
+  "error": {
+    "message": "Invalid email or password.",
+    "code": "INVALID_CREDENTIALS",
+    "details": null
   }
 }
 ```
 
-### `POST /api/v1/children/`
-Creates a new child profile with server-side validation.
-
-* **Method:** `POST`
-* **Headers:** `Content-Type: application/json`
-* **Request Body:**
-```json
-{
-  "parent": 2,
-  "name": "Yasmin",
-  "date_of_birth": "2020-03-10",
-  "diagnosis_info": "LEVEL_1",
-  "developmental_level": "Fluent vocabulary, social turn-taking difficulty",
-  "sensory_notes": "Calmed by visual sand timers and soft melodies."
-}
-```
-* **Validation Rules:**
-  * `name`: Required, trimmed, minimum 2 characters.
-  * `date_of_birth`: Required, format `YYYY-MM-DD`, cannot be in the future, maximum age 30 years.
-  * `diagnosis_info`: Must be one of `LEVEL_1`, `LEVEL_2`, `LEVEL_3`, `EVALUATION`, `OTHER`.
-  * `developmental_level`: Required, minimum 3 characters.
-
-### `GET /api/v1/children/{id}/`
-Retrieves a single child record. Returns `404 Not Found` if the child ID does not exist.
-
 ---
 
-## 4. Activities Catalog Endpoints
+### 3.3 Get Current User Profile
+`GET /api/v1/auth/me/` (or `GET /api/v1/profile/`)
 
-### `GET /api/v1/activities/`
-Browse catalog of developmental, sensory, and behavioral exercises.
+Returns authenticated identity, role, and profile metadata.
 
-* **Method:** `GET`
-* **Query Parameters:**
-  * `category` *(optional, string)*: Filter by category (`COMMUNICATION`, `SOCIAL`, `MOTOR`, `SENSORY`, `COGNITIVE`, `DAILY_LIVING`).
-  * `difficulty` *(optional, string)*: Filter by difficulty (`EASY`, `MEDIUM`, `HARD`).
-* **Success Response (`200 OK`):**
+* **Authorization:** Required (`Bearer <token>`)
+* **Response Sample (`200 OK`):**
 ```json
 {
   "success": true,
-  "data": [
-    {
-      "id": 1,
-      "title": "Sensory Calming Corner with Deep Pressure",
-      "category": "SENSORY",
-      "category_display": "Sensory Regulation",
-      "difficulty": "EASY",
-      "difficulty_display": "Easy / Beginner",
-      "description": "Guide child to a designated quiet corner with dim lighting, weighted lap pad, and visual timer.",
-      "learning_objectives": "Emotional self-regulation, body awareness, reducing sensory overload triggers.",
-      "created_at": "2026-10-01T16:48:26.578120Z",
-      "updated_at": "2026-10-01T16:48:26.578140Z"
-    }
-  ],
-  "meta": {
-    "count": 1,
-    "filters": {
-      "category": "SENSORY",
-      "difficulty": null
-    }
-  }
+  "data": {
+    "id": 1,
+    "name": "Fatima Al-Zahra",
+    "email": "fatima@example.com",
+    "role": "PARENT",
+    "phone_number": "+966501234567",
+    "profile_metadata": {},
+    "created_at": "2026-10-01T20:00:00Z"
+  },
+  "message": "User profile retrieved successfully."
 }
 ```
 
-### `GET /api/v1/activities/{id}/`
-Retrieves detailed instructions and learning goals for an activity.
-
 ---
 
-## 5. Activity Logs (Assignment & Completion)
+### 3.4 User Logout
+`POST /api/v1/auth/logout/`
 
-### `GET /api/v1/activity-logs/`
-Lists assigned and completed activity logs.
+Confirms client-side token discard and session termination.
 
-* **Method:** `GET`
-* **Query Parameters:**
-  * `child_id` *(optional, integer)*: Filter by child ID.
-  * `activity_id` *(optional, integer)*: Filter by activity ID.
-  * `status` *(optional, string)*: Filter by `ASSIGNED`, `IN_PROGRESS`, `COMPLETED`, `SKIPPED`.
-
-### `POST /api/v1/activity-logs/`
-Assigns an activity to a child or records its completion.
-
-* **Request Body:**
+* **Authorization:** Required (`Bearer <token>`)
+* **Response Sample (`200 OK`):**
 ```json
 {
-  "child": 1,
-  "activity": 2,
-  "assignment_status": "COMPLETED",
-  "completion_status": true,
-  "score": 90,
-  "notes": "Child was enthusiastic and matched all four pairs independently."
+  "success": true,
+  "data": null,
+  "message": "Logged out successfully. Please clear client-side token storage."
 }
 ```
-* **Validation Rules:**
-  * `score`: Optional integer between 0 and 100.
 
 ---
 
-## 6. Behavior Observation Logs
+## 4. Protected Domain Endpoints
 
-### `GET /api/v1/behavior-logs/`
-Retrieves logged behavioral incidents and observation records.
+### 4.1 Children Profiles (`/api/v1/children/`)
 
-* **Method:** `GET`
-* **Query Parameters:**
-  * `child_id` *(optional, integer)*: Filter by child.
-  * `min_intensity` *(optional, integer 1-5)*: Minimum intensity threshold.
-  * `behavior_type` *(optional, string)*: Filter by category (`MELTDOWN`, `TANTRUM`, `SENSORY_OVERLOAD`, `STIMMING`, `ELOPEMENT`, `AGGRESSION`, `POSITIVE_ENGAGEMENT`, `OTHER`).
+* **`GET /api/v1/children/`**
+  * **Authorization:** Required (`Bearer <token>`)
+  * **RBAC Filtering:**
+    * Parents: Returns only children belonging to `request.user`.
+    * Specialists: Returns only children linked with approved `SpecialistChildAssignment`.
+    * Administrators: Returns all children (supports `?parent_id=` query filter).
+  * **Response:** Array of child profile objects wrapped in `{ success: true, data: [...] }`.
 
-### `POST /api/v1/behavior-logs/`
-Records a behavioral incident or observation.
+* **`POST /api/v1/children/`**
+  * **Authorization:** Parents and Administrators only (`Bearer <token>`)
+  * **RBAC Rule:** Automatically binds `parent = request.user` for Parents. Specialists receive `403 Forbidden`.
+  * **Request Body:**
+```json
+{
+  "name": "Tariq",
+  "date_of_birth": "2018-06-15",
+  "diagnosis_info": "LEVEL_2",
+  "developmental_level": "Emerging verbal communication",
+  "sensory_notes": "Sensitive to loud whistles"
+}
+```
 
-* **Method:** `POST`
-* **Request Body:**
+* **`GET /api/v1/children/<pk>/`**
+  * **Authorization:** Required (`Bearer <token>`)
+  * **RBAC Rule:** Returns 200 if authorized for this child. Returns `403 Forbidden` if another parent attempts unauthorized access.
+
+---
+
+### 4.2 Behavior Observations (`/api/v1/behavior-logs/`)
+
+* **`GET /api/v1/behavior-logs/`**
+  * **Authorization:** Required (`Bearer <token>`)
+  * **Query Parameters:** `?child_id=`, `?min_intensity=`, `?behavior_type=`
+  * **RBAC Rule:** Automatically restricts returned logs to children authorized for `request.user`.
+
+* **`POST /api/v1/behavior-logs/`**
+  * **Authorization:** Required (`Bearer <token>`)
+  * **RBAC Rule:** Verifies `request.user` has authorization for `child`. Returns `403 Forbidden` on unauthorized child ID. Binds `logged_by = request.user`.
+  * **Request Body:**
 ```json
 {
   "child": 1,
   "behavior_type": "SENSORY_OVERLOAD",
-  "observation": "Covering ears during vacuuming",
-  "event_description": "Vocal distress when vacuum was turned on in adjacent hallway.",
-  "trigger_description": "Loud sudden appliance sound without visual countdown.",
+  "observation": "Covering ears during school bell",
+  "event_description": "Loud bell rang while moving between classrooms.",
+  "trigger_description": "Acoustic high-frequency alarm",
   "intensity": 3,
-  "intervention_used": "Offered noise-canceling headphones and guided to quiet corner.",
-  "timestamp": "2026-10-01T16:00:00Z"
+  "intervention_used": "Offered noise-canceling headphones",
+  "timestamp": "2026-10-01T15:30:00Z"
 }
 ```
-* **Validation Rules:**
-  * `intensity`: Required integer between **1 (Mild)** and **5 (Severe)**.
-  * `timestamp`: Cannot be in the future.
-  * `observation`: Required, at least 3 characters.
 
 ---
 
-## 7. Roadmap Foundations
+### 4.3 Activity Catalog & Logs (`/api/v1/activities/` & `/api/v1/activity-logs/`)
 
-The following routes are registered in the router as foundational endpoints and will be expanded in their respective milestone weeks:
-
-| Endpoint | Target Milestone | Scope |
-|---|---|---|
-| `/api/v1/auth/` | **Week 4** | User Registration, Login, JWT tokens, RBAC permissions |
-| `/api/v1/users/` | **Week 4** | User profile endpoints, specialist verification |
-| `/api/v1/ai/` | **Week 9** | Generative AI integration, context prompt builder, safety filters |
-| `/api/v1/reports/` | **Week 12** | Progress calculation, report generation, summary analytics |
-| `/api/v1/community/` | **Week 14** | Forum posts, comment threads, content moderation |
+* **`GET /api/v1/activities/`**: Requires authentication (`Bearer <token>`). Returns library of developmental exercises.
+* **`GET /api/v1/activities/<pk>/`**: Requires authentication. Returns specific activity instructions.
+* **`GET /api/v1/activity-logs/`**: Requires authentication. Scoped by RBAC to authorized children.
+* **`POST /api/v1/activity-logs/`**: Requires authentication. Validates child authorization and binds `assigned_by = request.user`.

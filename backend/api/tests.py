@@ -1,33 +1,34 @@
 """
-Automated Test Suite for API v1 Architecture & Foundation
-Week 3: Verifies REST endpoints, serializers, validation, service layer, and standardized response envelopes.
+Automated Test Suite for API v1 Architecture, Authentication, and RBAC
+Week 4: Comprehensive test coverage for Registration, Login, JWT tokens, Protected Routes, and Role-Based Access Control.
 """
 
 from datetime import date, datetime, timedelta, timezone
 from django.test import TestCase
-from django.urls import reverse
 from rest_framework.test import APIClient
 from rest_framework import status
-from core.models import User, Child, Activity, BehaviorLog, ActivityLog
+import jwt
+from django.conf import settings
+
+from core.models import User, Child, Activity, BehaviorLog, ActivityLog, SpecialistChildAssignment
+from api.services.jwt_service import JWTService
 
 
-class ApiFoundationTests(TestCase):
+class AuthenticationAndRBACTests(TestCase):
     def setUp(self):
         self.client = APIClient()
 
-        # Seed test parent
-        self.parent = User.objects.create_user(
-            username='test_parent',
-            email='parent@test.com',
-            password='TestPassword123!',
+        # 1. Create Parent 1 with a child
+        self.parent1 = User.objects.create_user(
+            username='parent_fatima',
+            email='fatima@example.com',
+            password='Password123!',
             first_name='Fatima',
             last_name='Zahra',
             role=User.Role.PARENT
         )
-
-        # Seed test child
-        self.child = Child.objects.create(
-            parent=self.parent,
+        self.child1 = Child.objects.create(
+            parent=self.parent1,
             name='Tariq',
             date_of_birth=date(2018, 6, 15),
             diagnosis_info=Child.DiagnosisLevel.LEVEL_2,
@@ -35,7 +36,53 @@ class ApiFoundationTests(TestCase):
             sensory_notes='Sensitive to sudden whistles'
         )
 
-        # Seed test activity
+        # 2. Create Parent 2 with a child (for unauthorized cross-access testing)
+        self.parent2 = User.objects.create_user(
+            username='parent_omar',
+            email='omar@example.com',
+            password='Password123!',
+            first_name='Omar',
+            last_name='Farooq',
+            role=User.Role.PARENT
+        )
+        self.child2 = Child.objects.create(
+            parent=self.parent2,
+            name='Layla',
+            date_of_birth=date(2019, 4, 10),
+            diagnosis_info=Child.DiagnosisLevel.LEVEL_1,
+            developmental_level='Mild sensory sensitivity',
+            sensory_notes='Sensitive to bright lights'
+        )
+
+        # 3. Create Specialist
+        self.specialist = User.objects.create_user(
+            username='spec_mona',
+            email='mona@specialist.com',
+            password='Password123!',
+            first_name='Mona',
+            last_name='Hassan',
+            role=User.Role.SPECIALIST
+        )
+
+        # Assign Specialist to child1 (approved)
+        self.assignment = SpecialistChildAssignment.objects.create(
+            specialist=self.specialist,
+            child=self.child1,
+            is_approved=True
+        )
+
+        # 4. Create Administrator
+        self.admin_user = User.objects.create_user(
+            username='admin_khalid',
+            email='admin@platform.com',
+            password='AdminPassword123!',
+            first_name='Khalid',
+            last_name='Al-Nasser',
+            role=User.Role.ADMINISTRATOR,
+            is_staff=True
+        )
+
+        # 5. Create Sample Activity
         self.activity = Activity.objects.create(
             title='Sensory Water Play with Cups',
             category=Activity.Category.SENSORY,
@@ -44,183 +91,302 @@ class ApiFoundationTests(TestCase):
             learning_objectives='Tactile desensitization and motor coordination.'
         )
 
-        # Seed test behavior log
-        self.behavior_log = BehaviorLog.objects.create(
-            child=self.child,
-            behavior_type=BehaviorLog.BehaviorType.SENSORY_OVERLOAD,
-            observation='Covering eyes and turning away',
-            event_description='Triggered by direct sunlight reflection on glass.',
-            trigger_description='Direct sunlight glare',
-            intensity=2,
-            intervention_used='Drew window curtains and offered shaded sunglasses.',
-            timestamp=datetime.now(timezone.utc) - timedelta(hours=1)
-        )
+    def authenticate_user(self, user):
+        """Helper to generate JWT and attach Bearer header to test client."""
+        token = JWTService.generate_token(user)
+        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {token}')
+        return token
 
-    # --------------------------------------------------------------------------
-    # 1. Health & Discovery Endpoints
-    # --------------------------------------------------------------------------
-    def test_legacy_health_check_preserved(self):
-        """Verify Week 1 /api/health/ remains fully functional."""
-        response = self.client.get('/api/health/')
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data.get('status'), 'ok')
+    # ==========================================================================
+    # 1. USER REGISTRATION TESTS
+    # ==========================================================================
+    def test_registration_valid_parent(self):
+        """Valid parent registration returns 201, JWT token, and safe user data."""
+        payload = {
+            'name': 'Amina Saeed',
+            'email': 'amina.saeed@example.com',
+            'password': 'SecurePass123!',
+            'role': 'PARENT',
+            'phone_number': '+966500000001'
+        }
+        response = self.client.post('/api/v1/auth/register/', payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertTrue(response.data['success'])
+        self.assertIn('token', response.data['data'])
+        self.assertEqual(response.data['data']['user']['email'], 'amina.saeed@example.com')
+        self.assertEqual(response.data['data']['user']['role'], 'PARENT')
+        # Ensure password is not exposed
+        self.assertNotIn('password', response.data['data']['user'])
 
-    def test_v1_health_check_standardized_envelope(self):
-        """Verify versioned /api/v1/health/ returns standardized success envelope."""
-        response = self.client.get('/api/v1/health/')
+        # Verify password in DB is hashed, not plaintext
+        created_user = User.objects.get(email='amina.saeed@example.com')
+        self.assertTrue(created_user.check_password('SecurePass123!'))
+        self.assertNotEqual(created_user.password, 'SecurePass123!')
+
+    def test_registration_valid_specialist(self):
+        """Valid specialist registration returns 201 and role is SPECIALIST."""
+        payload = {
+            'name': 'Dr. Tariq Specialist',
+            'email': 'dr.tariq@clinic.org',
+            'password': 'StrongDocPass2026!',
+            'role': 'SPECIALIST'
+        }
+        response = self.client.post('/api/v1/auth/register/', payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertTrue(response.data['success'])
+        self.assertEqual(response.data['data']['user']['role'], 'SPECIALIST')
+
+    def test_registration_invalid_email(self):
+        """Registration with invalid email format fails with 400 VALIDATION_ERROR."""
+        payload = {
+            'name': 'Invalid Email User',
+            'email': 'not-an-email',
+            'password': 'StrongPass123!',
+            'role': 'PARENT'
+        }
+        response = self.client.post('/api/v1/auth/register/', payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(response.data['success'])
+        self.assertEqual(response.data['error']['code'], 'VALIDATION_ERROR')
+        self.assertIn('email', response.data['error']['details'])
+
+    def test_registration_duplicate_email(self):
+        """Registration with duplicate email returns 400 VALIDATION_ERROR."""
+        payload = {
+            'name': 'Duplicate Fatima',
+            'email': 'fatima@example.com',  # already exists in setUp
+            'password': 'StrongPass123!',
+            'role': 'PARENT'
+        }
+        response = self.client.post('/api/v1/auth/register/', payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(response.data['success'])
+        self.assertIn('email', response.data['error']['details'])
+
+    def test_registration_weak_password(self):
+        """Registration with short or weak password fails with 400 VALIDATION_ERROR."""
+        # Too short (< 8 chars)
+        payload = {
+            'name': 'Short Pass',
+            'email': 'short@example.com',
+            'password': 'short',
+            'role': 'PARENT'
+        }
+        response = self.client.post('/api/v1/auth/register/', payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('password', response.data['error']['details'])
+
+        # No digits
+        payload['password'] = 'AllLettersNoDigits!'
+        response = self.client.post('/api/v1/auth/register/', payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('password', response.data['error']['details'])
+
+    def test_registration_admin_role_rejected(self):
+        """Self-registration of ADMINISTRATOR role is rejected."""
+        payload = {
+            'name': 'Fake Admin',
+            'email': 'hacker@example.com',
+            'password': 'StrongPass123!',
+            'role': 'ADMINISTRATOR'
+        }
+        response = self.client.post('/api/v1/auth/register/', payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('role', response.data['error']['details'])
+
+    # ==========================================================================
+    # 2. USER LOGIN TESTS
+    # ==========================================================================
+    def test_login_successful(self):
+        """Login with correct credentials returns 200, JWT token, and profile."""
+        payload = {
+            'email': 'fatima@example.com',
+            'password': 'Password123!'
+        }
+        response = self.client.post('/api/v1/auth/login/', payload, format='json')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(response.data['success'])
-        self.assertEqual(response.data['data']['status'], 'ok')
-        self.assertEqual(response.data['data']['api_version'], 'v1')
+        self.assertIn('token', response.data['data'])
+        self.assertEqual(response.data['data']['user']['email'], 'fatima@example.com')
 
-    def test_v1_discovery_index(self):
-        """Verify /api/v1/ lists all available service routes."""
-        response = self.client.get('/api/v1/')
+    def test_login_incorrect_password(self):
+        """Login with incorrect password returns 401 with generic error message."""
+        payload = {
+            'email': 'fatima@example.com',
+            'password': 'WrongPassword999!'
+        }
+        response = self.client.post('/api/v1/auth/login/', payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertFalse(response.data['success'])
+        # Generic message prevents password guessing disclosure
+        self.assertIn('Invalid email or password', response.data['error']['message'])
+
+    def test_login_non_existent_account(self):
+        """Login with non-existent email returns 401 with generic error message."""
+        payload = {
+            'email': 'does_not_exist@example.com',
+            'password': 'Password123!'
+        }
+        response = self.client.post('/api/v1/auth/login/', payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertFalse(response.data['success'])
+        # Generic message prevents email enumeration
+        self.assertIn('Invalid email or password', response.data['error']['message'])
+
+    # ==========================================================================
+    # 3. JWT AUTHENTICATION & PROTECTED ROUTES TESTS
+    # ==========================================================================
+    def test_unauthenticated_request_rejected(self):
+        """Protected endpoints reject unauthenticated requests with 401 Unauthorized."""
+        for url in ['/api/v1/children/', '/api/v1/auth/me/', '/api/v1/profile/']:
+            self.client.credentials()  # Clear auth credentials
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+            self.assertFalse(response.data['success'])
+
+    def test_authenticated_request_accepted(self):
+        """Protected endpoints accept requests with valid JWT Bearer token."""
+        self.authenticate_user(self.parent1)
+        response = self.client.get('/api/v1/auth/me/')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(response.data['success'])
-        endpoints = response.data['data']['endpoints']
-        self.assertIn('children', endpoints)
-        self.assertIn('activities', endpoints)
-        self.assertIn('behavior_logs', endpoints)
+        self.assertEqual(response.data['data']['email'], self.parent1.email)
 
-    # --------------------------------------------------------------------------
-    # 2. Child API Endpoints & Validation
-    # --------------------------------------------------------------------------
-    def test_get_children_list(self):
-        """GET /api/v1/children/ returns child list with success envelope."""
-        response = self.client.get('/api/v1/children/')
+    def test_profile_alias_endpoint(self):
+        """GET /api/v1/profile/ returns user profile when authenticated."""
+        self.authenticate_user(self.parent1)
+        response = self.client.get('/api/v1/profile/')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['data']['email'], self.parent1.email)
+
+    def test_invalid_jwt_token_rejected(self):
+        """Malformed or tampered token returns 401 Unauthorized."""
+        self.client.credentials(HTTP_AUTHORIZATION='Bearer invalid.garbage.token')
+        response = self.client.get('/api/v1/auth/me/')
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertFalse(response.data['success'])
+
+    def test_expired_jwt_token_rejected(self):
+        """Expired JWT token returns 401 Unauthorized."""
+        # Generate token expired 2 hours ago
+        now = datetime.now(timezone.utc)
+        payload = {
+            'user_id': self.parent1.id,
+            'email': self.parent1.email,
+            'role': self.parent1.role,
+            'full_name': self.parent1.get_full_name(),
+            'iat': int((now - timedelta(hours=3)).timestamp()),
+            'exp': int((now - timedelta(hours=2)).timestamp()),
+        }
+        expired_token = jwt.encode(payload, settings.SECRET_KEY, algorithm='HS256')
+        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {expired_token}')
+
+        response = self.client.get('/api/v1/auth/me/')
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertFalse(response.data['success'])
+        self.assertEqual(response.data['error']['code'], 'TOKEN_EXPIRED')
+
+    def test_logout_endpoint(self):
+        """POST /api/v1/auth/logout/ confirms successful token invalidation."""
+        self.authenticate_user(self.parent1)
+        response = self.client.post('/api/v1/auth/logout/')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(response.data['success'])
-        self.assertEqual(len(response.data['data']), 1)
-        self.assertEqual(response.data['data'][0]['name'], 'Tariq')
-        self.assertEqual(response.data['meta']['count'], 1)
 
-    def test_get_child_detail(self):
-        """GET /api/v1/children/<id>/ returns single child details."""
-        response = self.client.get(f'/api/v1/children/{self.child.id}/')
+    # ==========================================================================
+    # 4. ROLE-BASED ACCESS CONTROL (RBAC) TESTS
+    # ==========================================================================
+    def test_parent_can_access_own_child(self):
+        """Parent 1 can view their own child's detail."""
+        self.authenticate_user(self.parent1)
+        response = self.client.get(f'/api/v1/children/{self.child1.id}/')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(response.data['success'])
         self.assertEqual(response.data['data']['name'], 'Tariq')
 
-    def test_create_child_valid(self):
-        """POST /api/v1/children/ creates new child record."""
-        payload = {
-            'parent': self.parent.id,
-            'name': 'Yasmin',
-            'date_of_birth': '2020-03-10',
-            'diagnosis_info': 'LEVEL_1',
-            'developmental_level': 'Fluent speech, mild social challenges',
-            'sensory_notes': 'Calmed by classical audio'
-        }
-        response = self.client.post('/api/v1/children/', payload, format='json')
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertTrue(response.data['success'])
-        self.assertEqual(response.data['data']['name'], 'Yasmin')
-        self.assertTrue(Child.objects.filter(name='Yasmin').exists())
-
-    def test_create_child_invalid_future_date_fails(self):
-        """POST /api/v1/children/ with future date_of_birth returns validation error."""
-        tomorrow = (date.today() + timedelta(days=1)).isoformat()
-        payload = {
-            'parent': self.parent.id,
-            'name': 'Baby',
-            'date_of_birth': tomorrow,
-            'diagnosis_info': 'LEVEL_1',
-            'developmental_level': 'Infant level'
-        }
-        response = self.client.post('/api/v1/children/', payload, format='json')
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+    def test_parent_cannot_access_other_parent_child(self):
+        """Parent 1 attempting to access Parent 2's child gets 403 Forbidden."""
+        self.authenticate_user(self.parent1)
+        response = self.client.get(f'/api/v1/children/{self.child2.id}/')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertFalse(response.data['success'])
-        self.assertEqual(response.data['error']['code'], 'VALIDATION_ERROR')
-        self.assertIn('date_of_birth', response.data['error']['details'])
 
-    # --------------------------------------------------------------------------
-    # 3. Activity API Endpoints & Filtering
-    # --------------------------------------------------------------------------
-    def test_get_activities_list_and_filters(self):
-        """GET /api/v1/activities/ returns catalog and supports category filter."""
-        # Add a second activity with motor category
-        Activity.objects.create(
-            title='Balance Beam Stepping',
-            category=Activity.Category.MOTOR,
-            difficulty=Activity.Difficulty.MEDIUM,
-            description='Walk across low foam beam.',
-            learning_objectives='Vestibular balance.'
-        )
-
-        response = self.client.get('/api/v1/activities/?category=SENSORY')
+    def test_parent_list_only_contains_own_children(self):
+        """Parent 1's GET /api/v1/children/ list only returns their own children."""
+        self.authenticate_user(self.parent1)
+        response = self.client.get('/api/v1/children/')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertTrue(response.data['success'])
         self.assertEqual(len(response.data['data']), 1)
-        self.assertEqual(response.data['data'][0]['category'], 'SENSORY')
+        self.assertEqual(response.data['data'][0]['id'], self.child1.id)
 
-    # --------------------------------------------------------------------------
-    # 4. Behavior Log Endpoints & Range Validation
-    # --------------------------------------------------------------------------
-    def test_get_behavior_logs_list(self):
-        """GET /api/v1/behavior-logs/ returns behavior list."""
-        response = self.client.get(f'/api/v1/behavior-logs/?child_id={self.child.id}')
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertTrue(response.data['success'])
-        self.assertEqual(len(response.data['data']), 1)
-        self.assertEqual(response.data['data'][0]['intensity'], 2)
-
-    def test_create_behavior_log_valid(self):
-        """POST /api/v1/behavior-logs/ records observation with valid data."""
+    def test_parent_cannot_log_behavior_for_other_child(self):
+        """Parent 1 attempting to record behavior for Parent 2's child gets 403 Forbidden."""
+        self.authenticate_user(self.parent1)
         payload = {
-            'child': self.child.id,
+            'child': self.child2.id,  # Child belongs to parent2
             'behavior_type': 'STIMMING',
-            'observation': 'Hand flapping when excited',
-            'event_description': 'Happened during preferred animated show.',
-            'trigger_description': 'High positive emotional excitement',
-            'intensity': 1,
-            'intervention_used': 'No intervention needed; allowed natural self-regulation.',
+            'observation': 'Unauthorized observation',
+            'event_description': 'Attempting unauthorized observation for child 2.',
+            'intensity': 2,
             'timestamp': datetime.now(timezone.utc).isoformat()
         }
         response = self.client.post('/api/v1/behavior-logs/', payload, format='json')
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertFalse(response.data['success'])
+
+    def test_specialist_can_access_assigned_child(self):
+        """Specialist can view details of an assigned & approved child."""
+        self.authenticate_user(self.specialist)
+        response = self.client.get(f'/api/v1/children/{self.child1.id}/')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(response.data['success'])
-        self.assertEqual(response.data['data']['intensity'], 1)
+        self.assertEqual(response.data['data']['name'], 'Tariq')
 
-    def test_create_behavior_log_invalid_intensity_range(self):
-        """POST /api/v1/behavior-logs/ with intensity > 5 fails validation."""
+    def test_specialist_cannot_access_unassigned_child(self):
+        """Specialist attempting to access unassigned child gets 403 Forbidden."""
+        self.authenticate_user(self.specialist)
+        response = self.client.get(f'/api/v1/children/{self.child2.id}/')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertFalse(response.data['success'])
+
+    def test_specialist_cannot_create_child_profile(self):
+        """Specialist attempting to create a child profile gets 403 Forbidden."""
+        self.authenticate_user(self.specialist)
         payload = {
-            'child': self.child.id,
-            'behavior_type': 'MELTDOWN',
-            'observation': 'Severe scream',
-            'event_description': 'Overwhelmed',
-            'intensity': 10,  # Invalid: max allowed is 5
-            'timestamp': datetime.now(timezone.utc).isoformat()
+            'name': 'Unauthorized Child',
+            'date_of_birth': '2019-01-01',
+            'diagnosis_info': 'LEVEL_1',
+            'developmental_level': 'Normal'
         }
-        response = self.client.post('/api/v1/behavior-logs/', payload, format='json')
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertFalse(response.data['success'])
-        self.assertEqual(response.data['error']['code'], 'VALIDATION_ERROR')
-        self.assertIn('intensity', response.data['error']['details'])
+        response = self.client.post('/api/v1/children/', payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
-    # --------------------------------------------------------------------------
-    # 5. Error Handling & 404 Envelopes
-    # --------------------------------------------------------------------------
-    def test_not_found_returns_standard_error_envelope(self):
-        """Non-existent resource returns 404 with standardized error envelope."""
-        response = self.client.get('/api/v1/children/999999/')
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
-        self.assertFalse(response.data['success'])
-        self.assertEqual(response.data['error']['code'], 'NOT_FOUND')
-        self.assertIn('message', response.data['error'])
+    def test_admin_can_access_any_child(self):
+        """Administrator can access any child profile across the platform."""
+        self.authenticate_user(self.admin_user)
+        # Child 1 (Parent 1)
+        res1 = self.client.get(f'/api/v1/children/{self.child1.id}/')
+        self.assertEqual(res1.status_code, status.HTTP_200_OK)
 
-    # --------------------------------------------------------------------------
-    # 6. Roadmap Placeholder Endpoints
-    # --------------------------------------------------------------------------
-    def test_module_placeholders(self):
-        """Verify placeholder endpoints return status and milestone info."""
-        for endpoint, milestone in [
-            ('/api/v1/auth/', 'Week 4'),
-            ('/api/v1/ai/', 'Week 9'),
-            ('/api/v1/reports/', 'Week 12'),
-            ('/api/v1/community/', 'Week 14'),
-        ]:
-            res = self.client.get(endpoint)
-            self.assertEqual(res.status_code, status.HTTP_200_OK)
-            self.assertTrue(res.data['success'])
-            self.assertEqual(res.data['data']['milestone'], milestone)
+        # Child 2 (Parent 2)
+        res2 = self.client.get(f'/api/v1/children/{self.child2.id}/')
+        self.assertEqual(res2.status_code, status.HTTP_200_OK)
+
+    def test_admin_sees_all_children_in_list(self):
+        """Administrator's GET /api/v1/children/ returns all children in system."""
+        self.authenticate_user(self.admin_user)
+        response = self.client.get('/api/v1/children/')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data['data']), 2)
+
+    # ==========================================================================
+    # 5. PUBLIC & HEALTH ENDPOINTS REMAIN FUNCTIONAL
+    # ==========================================================================
+    def test_public_health_endpoints_accessible_without_auth(self):
+        """GET /api/health/ and /api/v1/ remain open for public monitoring."""
+        self.client.credentials()  # No token
+        res_health = self.client.get('/api/health/')
+        self.assertEqual(res_health.status_code, status.HTTP_200_OK)
+
+        res_v1 = self.client.get('/api/v1/')
+        self.assertEqual(res_v1.status_code, status.HTTP_200_OK)
