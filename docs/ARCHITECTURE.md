@@ -1,8 +1,8 @@
 # System Architecture & Development Foundation
 ## Social Assistant Platform for Parents of Children with Autism Spectrum Disorder (ASD)
 
-**Status:** Week 2 — Database Design and Implementation  
-**Architecture Model:** Three-Tier Decoupled Architecture
+**Status:** Week 3 — Backend Architecture and API Foundation  
+**Architecture Model:** Three-Tier Decoupled Architecture with Service Layer
 
 ---
 
@@ -15,39 +15,55 @@ Social Assistant Final Project/
 │   ├── config/                     # Django project configuration
 │   │   ├── __init__.py
 │   │   ├── asgi.py
-│   │   ├── settings.py             # Environment-aware settings, CORS, DRF, 3NF DB config
-│   │   ├── urls.py                 # Top-level URL routing & custom error handlers
+│   │   ├── settings.py             # DRF, custom exception handler, CORS, 3NF DB config
+│   │   ├── urls.py                 # Top-level URL routing (/api/ & /api/v1/)
 │   │   └── wsgi.py
-│   ├── core/                       # Core system, models, and health services
+│   ├── core/                       # Core system, database models, and admin
 │   │   ├── __init__.py
-│   │   ├── admin.py                # Django admin registration for all 9 entities
+│   │   ├── admin.py                # Django admin registration for all 10 entities
 │   │   ├── apps.py
-│   │   ├── management/             # Database management commands
-│   │   │   └── commands/
-│   │   │       └── seed_data.py    # Week 2 development seed dataset
-│   │   ├── migrations/             # Database schema migrations
-│   │   │   └── 0001_initial.py     # Initial 3NF migration with indexes
-│   │   ├── models.py               # 3NF relational models (Users, Children, Activities, etc.)
-│   │   ├── tests.py                # 9 comprehensive schema & integrity test cases
+│   │   ├── management/commands/    # Seed data management command
+│   │   ├── migrations/             # 3NF initial schema migration
+│   │   ├── models.py               # 10 relational entities (Users, Children, Activities, etc.)
+│   │   ├── tests.py                # Database model integrity tests
 │   │   ├── urls.py                 # Core routing (/api/health/)
-│   │   └── views.py                # Health check & JSON error responses
+│   │   └── views.py                # Root API view & Week 1 health check
+│   ├── api/                        # Versioned API Layer (v1)
+│   │   ├── __init__.py
+│   │   ├── apps.py                 # API app configuration
+│   │   ├── exceptions.py           # Centralized DRF exception handler
+│   │   ├── responses.py            # Standardized success/error response envelopes
+│   │   ├── serializers/            # Request/response validation schemas
+│   │   │   ├── child_serializers.py
+│   │   │   ├── activity_serializers.py
+│   │   │   ├── behavior_serializers.py
+│   │   │   └── activity_log_serializers.py
+│   │   ├── services/               # Service Layer (Business logic & ORM optimization)
+│   │   │   ├── child_service.py
+│   │   │   ├── activity_service.py
+│   │   │   └── behavior_service.py
+│   │   ├── views/                  # API ViewSets & endpoints
+│   │   │   ├── child_views.py
+│   │   │   ├── activity_views.py
+│   │   │   ├── behavior_views.py
+│   │   │   ├── activity_log_views.py
+│   │   │   └── placeholder_views.py
+│   │   ├── urls.py                 # API v1 routes (/api/v1/...)
+│   │   └── tests.py                # Automated API v1 endpoint tests
 │   ├── venv/                       # Isolated Python 3.13 virtual environment
 │   ├── manage.py                   # Django CLI utility
 │   └── requirements.txt            # Python dependencies
 │
 ├── frontend/
-│   ├── css/
-│   │   ├── style.css               # Design tokens, typography, calm color palette
-│   │   └── components.css          # Cards, badges, health panels, alerts
-│   ├── js/
-│   │   ├── api.js                  # Frontend API client with fetchHealthStatus
-│   │   ├── router.js               # Client-side hash router & view templates
-│   │   └── app.js                  # Application bootstrap entry point
+│   ├── css/                        # Design tokens, typography, calm sensory theme
+│   ├── js/                         # API client, hash router, bootstrap
 │   ├── assets/                     # Graphic resources and icons
 │   └── index.html                  # Accessible HTML5 main entry point
 │
 ├── docs/
-│   └── ARCHITECTURE.md             # This architectural document
+│   ├── ARCHITECTURE.md             # This architectural document
+│   ├── API_DOCUMENTATION.md        # Comprehensive REST API specification
+│   └── WEEK_2_PROGRESS_REPORT.md   # Milestone progress report
 │
 ├── .env.example                    # Template environment variables
 ├── .gitignore                      # Git ignore rules for Python, IDEs, and environments

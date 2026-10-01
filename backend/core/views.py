@@ -39,7 +39,9 @@ def api_root(request):
         "version": "1.0.0",
         "status": "operational",
         "endpoints": {
-            "health": "/api/health/"
+            "health": "/api/health/",
+            "v1_catalog": "/api/v1/",
+            "v1_schema": "/api/v1/schema/"
         }
     }, status=status.HTTP_200_OK)
 

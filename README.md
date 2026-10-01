@@ -192,9 +192,9 @@ The system implements a normalized 3NF relational design across 9 core entities:
 ## 9. 16-Week Development Roadmap
 
 * **✅ Week 1:** Project initialization, clean structure, frontend/backend setup, health check API.
-* **✅ Week 2 (Current):** Database design, 3NF schema modeling, migrations, admin portal, and seed dataset.
-* **⏳ Week 3 (Next):** Backend architecture and core REST API foundation.
-* **⏳ Week 4:** Authentication and role-based access control (RBAC).
+* **✅ Week 2:** Database design, 3NF schema modeling, migrations, admin portal, and seed dataset.
+* **✅ Week 3 (Current):** Backend architecture, API v1 foundation, service layer, serializers, validation, and error envelopes.
+* **⏳ Week 4 (Next):** Authentication and role-based access control (RBAC).
 * **⏳ Week 5:** Parent and child profile module.
 * **⏳ Week 6:** Activity library.
 * **⏳ Week 7:** Activity assignment and completion tracking.
@@ -212,8 +212,13 @@ The system implements a normalized 3NF relational design across 9 core entities:
 
 ## 10. Documentation Reference
 
-* For the full architecture, schema design, and security specifications, see:
-  👉 **[PROJECT_REFERENCE.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/PROJECT_REFERENCE.md)**
-* For detailed technical implementation notes:
+* Complete REST API specification (endpoints, request/response schemas, validation rules):  
+  👉 **[docs/API_DOCUMENTATION.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/API_DOCUMENTATION.md)**
+* Milestone Progress Report (Weeks 1 & 2):  
+  👉 **[docs/WEEK_2_PROGRESS_REPORT.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/WEEK_2_PROGRESS_REPORT.md)**
+* Technical system architecture reference:  
   👉 **[docs/ARCHITECTURE.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/ARCHITECTURE.md)**
+* Master university project specification & 3NF ERD:  
+  👉 **[PROJECT_REFERENCE.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/PROJECT_REFERENCE.md)**
+
 
