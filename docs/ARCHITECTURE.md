@@ -1,7 +1,7 @@
 # System Architecture & Development Foundation
 ## Social Assistant Platform for Parents of Children with Autism Spectrum Disorder (ASD)
 
-**Status:** Week 1 — Project Initialization  
+**Status:** Week 2 — Database Design and Implementation  
 **Architecture Model:** Three-Tier Decoupled Architecture
 
 ---
@@ -15,12 +15,20 @@ Social Assistant Final Project/
 │   ├── config/                     # Django project configuration
 │   │   ├── __init__.py
 │   │   ├── asgi.py
-│   │   ├── settings.py             # Environment-aware settings, CORS, DRF
+│   │   ├── settings.py             # Environment-aware settings, CORS, DRF, 3NF DB config
 │   │   ├── urls.py                 # Top-level URL routing & custom error handlers
 │   │   └── wsgi.py
-│   ├── core/                       # Core system & health services
+│   ├── core/                       # Core system, models, and health services
 │   │   ├── __init__.py
+│   │   ├── admin.py                # Django admin registration for all 9 entities
 │   │   ├── apps.py
+│   │   ├── management/             # Database management commands
+│   │   │   └── commands/
+│   │   │       └── seed_data.py    # Week 2 development seed dataset
+│   │   ├── migrations/             # Database schema migrations
+│   │   │   └── 0001_initial.py     # Initial 3NF migration with indexes
+│   │   ├── models.py               # 3NF relational models (Users, Children, Activities, etc.)
+│   │   ├── tests.py                # 9 comprehensive schema & integrity test cases
 │   │   ├── urls.py                 # Core routing (/api/health/)
 │   │   └── views.py                # Health check & JSON error responses
 │   ├── venv/                       # Isolated Python 3.13 virtual environment
@@ -58,11 +66,22 @@ Social Assistant Final Project/
 
 2. **Application Tier (Backend):**
    - Django 5.x with Django REST Framework (DRF).
+   - Custom `User` model with Role-Based Access Control (`PARENT`, `SPECIALIST`, `ADMINISTRATOR`).
    - Handles API endpoints, cross-origin resource sharing (`django-cors-headers`), configuration loading (`python-dotenv`), and structured JSON error responses.
 
 3. **Data Tier (Database):**
-   - Designed for 3NF relational modeling.
-   - Uses SQLite for effortless local development in Week 1, with seamless transition to MySQL for final production/presentation.
+   - Normalized 3NF Relational Schema implemented in `backend/core/models.py`:
+     1. `User`: Core authentication entity with roles and profile metadata.
+     2. `Child`: 1-to-Many relationship (`Parent -> Children`).
+     3. `SpecialistChildAssignment`: Cross-role authorization granting specialist observation access.
+     4. `Activity`: Categorized catalog of developmental, sensory, and motor exercises.
+     5. `ActivityLog`: Resolves M:N relationship between Child and Activity with assignment/completion status and score.
+     6. `BehaviorLog`: Records incident observations, trigger context, and 1–5 intensity ratings.
+     7. `AIInteraction`: Audit trail storing parent prompts, sanitized context snapshot, and AI responses.
+     8. `Report`: Periodic analytical summary reports with JSON metrics.
+     9. `CommunityPost` & `CommunityComment`: Peer forum entities with moderation statuses.
+   - High-performance indexes on `Users.email`, `Children.parent`, `ActivityLogs.child`, `ActivityLogs.completed_at`, `AIInteractions.parent`, `AIInteractions.timestamp`, `Reports.child`, and `Reports.generated_at`.
+
 
 ---
 

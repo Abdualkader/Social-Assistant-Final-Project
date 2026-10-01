@@ -79,14 +79,46 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 ASGI_APPLICATION = 'config.asgi.application'
 
-# Database
-# For Week 1: SQLite default. Schema models will be designed in Week 2.
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+# Custom User Model
+AUTH_USER_MODEL = 'core.User'
+
+# Database Configuration
+# Week 2: Normalized 3NF Schema with dynamic environment variable support
+DATABASE_URL = os.getenv('DATABASE_URL', f'sqlite:///{BASE_DIR / "db.sqlite3"}')
+
+if DATABASE_URL.startswith('sqlite:///'):
+    sqlite_path = DATABASE_URL.replace('sqlite:///', '')
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': Path(sqlite_path) if sqlite_path.startswith('/') or ':' in sqlite_path else BASE_DIR / sqlite_path,
+        }
     }
-}
+elif DATABASE_URL.startswith('mysql://'):
+    import urllib.parse
+    url = urllib.parse.urlparse(DATABASE_URL)
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': url.path[1:],
+            'USER': url.username,
+            'PASSWORD': url.password,
+            'HOST': url.hostname,
+            'PORT': url.port or 3306,
+            'OPTIONS': {
+                'charset': 'utf8mb4',
+            }
+        }
+    }
+else:
+    # Default fallback
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
+
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [

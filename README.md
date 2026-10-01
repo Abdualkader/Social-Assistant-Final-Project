@@ -107,16 +107,27 @@ Social Assistant Final Project/
      source backend/venv/bin/activate
      ```
 
-3. **Install dependencies** (already done during Week 1 setup):
+3. **Apply database migrations**:
    ```bash
-   pip install -r backend/requirements.txt
+   python backend/manage.py migrate
    ```
 
-4. **Start the Django development server**:
+4. **Seed development data** (creates Admin, Parent, Specialist, Children, Activities, Logs):
+   ```bash
+   python backend/manage.py seed_data
+   ```
+
+5. **Run automated database tests** (validates 9 schema & relationship test cases):
+   ```bash
+   python backend/manage.py test core
+   ```
+
+6. **Start the Django development server**:
    ```bash
    python backend/manage.py runserver 127.0.0.1:8000
    ```
-   The backend will be available at: `http://127.0.0.1:8000/`
+   The backend will be available at: `http://127.0.0.1:8000/`  
+   The Django Admin portal is at: `http://127.0.0.1:8000/admin/`
 
 ---
 
@@ -156,11 +167,33 @@ When you open the frontend at `http://127.0.0.1:5500/`, it automatically queries
 
 ---
 
-## 8. 16-Week Development Roadmap
+## 8. Database Architecture & Seed Dataset
 
-* **✅ Week 1 (Current):** Project initialization, clean structure, frontend/backend setup, health check API.
-* **⏳ Week 2 (Next):** Database design, 3NF schema modeling, and migrations.
-* **⏳ Week 3:** Backend architecture and core REST API foundation.
+The system implements a normalized 3NF relational design across 9 core entities:
+* **Users:** Roles (`PARENT`, `SPECIALIST`, `ADMINISTRATOR`) with hashed passwords and profile metadata.
+* **Children:** Linked 1:N with parents, storing diagnosis levels and sensory triggers.
+* **Specialist Assignments:** Grants verified specialists observation privileges over specific children.
+* **Activities:** Categorized catalog (Sensory, Social, Communication, Motor, Daily Living).
+* **Activity Logs:** Resolves M:N relationship between Child and Activity with completion scoring.
+* **Behavior Logs:** Logs incident descriptions, triggers, interventions, and 1–5 intensity levels.
+* **AI Interactions:** Audit log storing parent queries, sanitized context, and educational advice with medical disclaimers.
+* **Reports:** Progress synthesis with JSON metrics (completion rates, average scores).
+* **Community:** Forum posts with moderation approval workflows and threaded comments.
+
+### Default Seed Credentials
+| Role | Email | Password | Details |
+|---|---|---|---|
+| **Admin** | `admin@socialassistant.org` | `AdminPassword123!` | System moderator & staff access |
+| **Parent** | `sarah.parent@example.com` | `ParentPassword123!` | Parent of Rayan (L2) & Lina (L1) |
+| **Specialist** | `dr.khalid@example.com` | `SpecialistPassword123!` | Pediatric behavioral therapist |
+
+---
+
+## 9. 16-Week Development Roadmap
+
+* **✅ Week 1:** Project initialization, clean structure, frontend/backend setup, health check API.
+* **✅ Week 2 (Current):** Database design, 3NF schema modeling, migrations, admin portal, and seed dataset.
+* **⏳ Week 3 (Next):** Backend architecture and core REST API foundation.
 * **⏳ Week 4:** Authentication and role-based access control (RBAC).
 * **⏳ Week 5:** Parent and child profile module.
 * **⏳ Week 6:** Activity library.
@@ -177,9 +210,10 @@ When you open the frontend at `http://127.0.0.1:5500/`, it automatically queries
 
 ---
 
-## 9. Documentation Reference
+## 10. Documentation Reference
 
 * For the full architecture, schema design, and security specifications, see:
   👉 **[PROJECT_REFERENCE.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/PROJECT_REFERENCE.md)**
 * For detailed technical implementation notes:
   👉 **[docs/ARCHITECTURE.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/ARCHITECTURE.md)**
+
