@@ -48,8 +48,14 @@ class LoginView(APIView):
 
 class CurrentUserProfileView(APIView):
     """
-    GET /api/v1/auth/me/
+    GET /api/v1/auth/me/ or GET /api/v1/profile/
     Retrieve authenticated user profile and permissions metadata.
+
+    PUT /api/v1/profile/ or PUT /api/v1/auth/me/
+    Update editable profile fields (name, email, phone, profile_metadata).
+
+    PATCH /api/v1/profile/ or PATCH /api/v1/auth/me/
+    Partially update editable profile fields.
     Protected endpoint (IsAuthenticated).
     """
     permission_classes = [IsAuthenticated]
@@ -59,6 +65,22 @@ class CurrentUserProfileView(APIView):
         return success_response(
             data=serializer.data,
             message="User profile retrieved successfully.",
+            status_code=status.HTTP_200_OK
+        )
+
+    def put(self, request):
+        result = AuthService.update_user_profile(request.user, request.data, partial=False)
+        return success_response(
+            data=result,
+            message="User profile updated successfully.",
+            status_code=status.HTTP_200_OK
+        )
+
+    def patch(self, request):
+        result = AuthService.update_user_profile(request.user, request.data, partial=True)
+        return success_response(
+            data=result,
+            message="User profile updated successfully.",
             status_code=status.HTTP_200_OK
         )
 

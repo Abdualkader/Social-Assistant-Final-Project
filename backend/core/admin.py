@@ -35,8 +35,8 @@ class UserAdmin(BaseUserAdmin):
 
 @admin.register(Child)
 class ChildAdmin(admin.ModelAdmin):
-    list_display = ('name', 'parent', 'date_of_birth', 'diagnosis_info', 'created_at')
-    list_filter = ('diagnosis_info', 'created_at')
+    list_display = ('name', 'parent', 'relationship', 'date_of_birth', 'diagnosis_info', 'created_at')
+    list_filter = ('relationship', 'diagnosis_info', 'created_at')
     search_fields = ('name', 'parent__email', 'parent__first_name', 'parent__last_name')
 
 

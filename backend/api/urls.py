@@ -30,16 +30,20 @@ urlpatterns = [
         name='openapi-schema'
     ),
 
-    # Authentication & User Profile Endpoints (Week 4)
+    # Authentication & User Profile Endpoints (Week 4 & Week 5)
     path('auth/register/', auth_views.RegisterView.as_view(), name='v1-auth-register'),
     path('auth/login/', auth_views.LoginView.as_view(), name='v1-auth-login'),
     path('auth/me/', auth_views.CurrentUserProfileView.as_view(), name='v1-auth-me'),
+    path('auth/me', auth_views.CurrentUserProfileView.as_view(), name='v1-auth-me-noslash'),
     path('auth/logout/', auth_views.LogoutView.as_view(), name='v1-auth-logout'),
     path('profile/', auth_views.CurrentUserProfileView.as_view(), name='v1-profile'),
+    path('profile', auth_views.CurrentUserProfileView.as_view(), name='v1-profile-noslash'),
 
-    # Children Endpoints (Protected by RBAC)
+    # Children Endpoints (Protected by RBAC - Week 5)
     path('children/', child_views.child_list_create_view, name='v1-child-list-create'),
+    path('children', child_views.child_list_create_view, name='v1-child-list-create-noslash'),
     path('children/<int:pk>/', child_views.child_detail_view, name='v1-child-detail'),
+    path('children/<int:pk>', child_views.child_detail_view, name='v1-child-detail-noslash'),
 
     # Activities Catalog Endpoints (Protected)
     path('activities/', activity_views.activity_list_view, name='v1-activity-list'),

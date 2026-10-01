@@ -4,11 +4,12 @@
    ========================================================================== */
 
 :root {
-  /* Color Palette - Calm & Supportive */
-  --color-primary: #1e40af;       /* Deep supportive blue */
-  --color-primary-light: #3b82f6; /* Soft blue */
-  --color-primary-hover: #1d4ed8;
-  --color-secondary: #0d9488;     /* Healing teal */
+  /* Color Palette - Vibrant, Gentle, Autism-Friendly (Matching UI Images) */
+  --color-primary: #5c5be5;       /* Vibrant purple-indigo matching UI images */
+  --color-primary-light: #7e7df0; /* Soft violet */
+  --color-primary-hover: #4b4ac8; /* Deep hover purple */
+  --color-primary-soft: #eef2ff;  /* Lavender active pill background */
+  --color-secondary: #14b8a6;     /* Friendly teal */
   --color-secondary-light: #ccfbf1;
   
   --color-bg: #f8fafc;            /* Soothing slate-tinted background */

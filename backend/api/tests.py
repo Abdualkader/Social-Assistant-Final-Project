@@ -390,3 +390,226 @@ class AuthenticationAndRBACTests(TestCase):
 
         res_v1 = self.client.get('/api/v1/')
         self.assertEqual(res_v1.status_code, status.HTTP_200_OK)
+
+    # ==========================================================================
+    # 6. WEEK 5: PARENT PROFILE & CHILD PROFILE MODULE TESTS
+    # ==========================================================================
+    def test_parent_view_profile_success(self):
+        """Parent can view their own profile details with all required fields."""
+        self.authenticate_user(self.parent1)
+        response = self.client.get('/api/v1/profile/')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.data['data']
+        self.assertEqual(data['email'], self.parent1.email)
+        self.assertEqual(data['role'], User.Role.PARENT)
+        self.assertEqual(data['role_display'], 'Parent')
+        self.assertIn('created_at', data)
+        self.assertIn('name', data)
+
+    def test_parent_view_profile_without_trailing_slash(self):
+        """GET /api/v1/profile without trailing slash works identically."""
+        self.authenticate_user(self.parent1)
+        response = self.client.get('/api/v1/profile')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['data']['email'], self.parent1.email)
+
+    def test_parent_update_profile_success(self):
+        """Parent can update editable fields (name, phone, metadata)."""
+        self.authenticate_user(self.parent1)
+        payload = {
+            'name': 'Fatima Al-Zahra Updated',
+            'phone_number': '+966509998877',
+            'profile_metadata': {
+                'bio': 'Dedicated parent advocate',
+                'preferred_language': 'ar'
+            }
+        }
+        response = self.client.put('/api/v1/profile/', payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.parent1.refresh_from_db()
+        self.assertEqual(self.parent1.first_name, 'Fatima')
+        self.assertEqual(self.parent1.last_name, 'Al-Zahra Updated')
+        self.assertEqual(self.parent1.phone_number, '+966509998877')
+        self.assertEqual(self.parent1.profile_metadata.get('bio'), 'Dedicated parent advocate')
+
+    def test_parent_update_profile_partial(self):
+        """PATCH /api/v1/profile/ allows partial field updates."""
+        self.authenticate_user(self.parent1)
+        response = self.client.patch('/api/v1/profile/', {'phone_number': '+966551122334'}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.parent1.refresh_from_db()
+        self.assertEqual(self.parent1.phone_number, '+966551122334')
+
+    def test_parent_update_profile_duplicate_email_rejected(self):
+        """Parent cannot change their email to an email already in use."""
+        self.authenticate_user(self.parent1)
+        # Attempt to take parent2's email
+        response = self.client.put('/api/v1/profile/', {'email': self.parent2.email}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(response.data['success'])
+
+    def test_parent_update_profile_cannot_escalate_role(self):
+        """Parent cannot alter their system role to SPECIALIST or ADMINISTRATOR."""
+        self.authenticate_user(self.parent1)
+        response = self.client.put(
+            '/api/v1/profile/',
+            {'name': 'Fatima Attempting Hack', 'role': 'ADMINISTRATOR'},
+            format='json'
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.parent1.refresh_from_db()
+        # Role must strictly remain PARENT
+        self.assertEqual(self.parent1.role, User.Role.PARENT)
+
+    def test_parent_create_child_with_relationship(self):
+        """Parent can create a child with relationship, diagnosis, and developmental level."""
+        self.authenticate_user(self.parent1)
+        payload = {
+            'name': 'Zaid',
+            'date_of_birth': '2021-03-20',
+            'diagnosis_info': 'LEVEL_1',
+            'relationship': 'MOTHER',
+            'developmental_level': 'Strong motor skills, working on eye contact',
+            'sensory_notes': 'Prefers dim lighting during reading'
+        }
+        response = self.client.post('/api/v1/children/', payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertTrue(response.data['success'])
+        data = response.data['data']
+        self.assertEqual(data['name'], 'Zaid')
+        self.assertEqual(data['relationship'], 'MOTHER')
+        self.assertEqual(data['relationship_display'], 'Mother')
+        self.assertEqual(data['parent'], self.parent1.id)
+
+    def test_parent_create_child_forces_own_parent_id(self):
+        """Parent attempting to inject another parent ID in child creation is overridden."""
+        self.authenticate_user(self.parent1)
+        payload = {
+            'parent': self.parent2.id,  # Attempting to assign to Parent 2
+            'name': 'Tampering Child',
+            'date_of_birth': '2020-01-01',
+            'diagnosis_info': 'LEVEL_2',
+            'developmental_level': 'Age appropriate communication'
+        }
+        response = self.client.post('/api/v1/children/', payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        # Backend must force parent to authenticated user (parent1)
+        created_child = Child.objects.get(name='Tampering Child')
+        self.assertEqual(created_child.parent, self.parent1)
+
+    def test_child_validation_future_date_rejected(self):
+        """Child creation with a future date of birth is rejected with validation error."""
+        self.authenticate_user(self.parent1)
+        future_date = (date.today() + timedelta(days=5)).isoformat()
+        payload = {
+            'name': 'Future Child',
+            'date_of_birth': future_date,
+            'diagnosis_info': 'LEVEL_1',
+            'developmental_level': 'Normal development'
+        }
+        response = self.client.post('/api/v1/children/', payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(response.data['success'])
+
+    def test_child_validation_short_name_rejected(self):
+        """Child creation with single-letter name is rejected."""
+        self.authenticate_user(self.parent1)
+        payload = {
+            'name': 'A',
+            'date_of_birth': '2020-01-01',
+            'diagnosis_info': 'LEVEL_1',
+            'developmental_level': 'Normal development'
+        }
+        response = self.client.post('/api/v1/children/', payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_child_validation_short_developmental_level_rejected(self):
+        """Child creation with developmental level under 3 chars is rejected."""
+        self.authenticate_user(self.parent1)
+        payload = {
+            'name': 'Valid Name',
+            'date_of_birth': '2020-01-01',
+            'diagnosis_info': 'LEVEL_1',
+            'developmental_level': 'No'
+        }
+        response = self.client.post('/api/v1/children/', payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_parent_update_own_child_success(self):
+        """Parent can successfully update their own child profile."""
+        self.authenticate_user(self.parent1)
+        payload = {
+            'name': 'Tariq Al-Mansoor',
+            'date_of_birth': '2018-06-15',
+            'diagnosis_info': 'LEVEL_3',
+            'relationship': 'FATHER',
+            'developmental_level': 'Updated verbal progression and speech therapy notes',
+            'sensory_notes': 'New calming playlist effective'
+        }
+        response = self.client.put(f'/api/v1/children/{self.child1.id}/', payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.child1.refresh_from_db()
+        self.assertEqual(self.child1.name, 'Tariq Al-Mansoor')
+        self.assertEqual(self.child1.diagnosis_info, Child.DiagnosisLevel.LEVEL_3)
+        self.assertEqual(self.child1.relationship, 'FATHER')
+
+    def test_parent_cannot_update_other_parent_child(self):
+        """Parent 1 attempting to update Parent 2's child gets 403 Forbidden."""
+        self.authenticate_user(self.parent1)
+        payload = {
+            'name': 'Unauthorized Rename',
+            'date_of_birth': '2019-04-10',
+            'diagnosis_info': 'LEVEL_1',
+            'developmental_level': 'Hacked description'
+        }
+        response = self.client.put(f'/api/v1/children/{self.child2.id}/', payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertFalse(response.data['success'])
+        # Child 2 name must be unchanged
+        self.child2.refresh_from_db()
+        self.assertEqual(self.child2.name, 'Layla')
+
+    def test_parent_delete_own_child_success(self):
+        """Parent can delete their own child profile."""
+        self.authenticate_user(self.parent1)
+        # Create temporary child to delete
+        temp_child = Child.objects.create(
+            parent=self.parent1,
+            name='Temp Child',
+            date_of_birth=date(2022, 1, 1),
+            diagnosis_info=Child.DiagnosisLevel.LEVEL_1,
+            developmental_level='Temporary'
+        )
+        response = self.client.delete(f'/api/v1/children/{temp_child.id}/')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertFalse(Child.objects.filter(id=temp_child.id).exists())
+
+    def test_parent_cannot_delete_other_parent_child(self):
+        """Parent 1 attempting to delete Parent 2's child gets 403 Forbidden."""
+        self.authenticate_user(self.parent1)
+        response = self.client.delete(f'/api/v1/children/{self.child2.id}/')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        # Verify child2 still exists
+        self.assertTrue(Child.objects.filter(id=self.child2.id).exists())
+
+    def test_unauthenticated_child_endpoints_blocked(self):
+        """Unauthenticated requests to children endpoints return 401 Unauthorized."""
+        self.client.credentials()  # Remove credentials
+        res_list = self.client.get('/api/v1/children/')
+        self.assertEqual(res_list.status_code, status.HTTP_401_UNAUTHORIZED)
+
+        res_create = self.client.post('/api/v1/children/', {'name': 'Test'}, format='json')
+        self.assertEqual(res_create.status_code, status.HTTP_401_UNAUTHORIZED)
+
+        res_detail = self.client.get(f'/api/v1/children/{self.child1.id}/')
+        self.assertEqual(res_detail.status_code, status.HTTP_401_UNAUTHORIZED)
+
+        res_delete = self.client.delete(f'/api/v1/children/{self.child1.id}/')
+        self.assertEqual(res_delete.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_nonexistent_child_returns_404(self):
+        """Requesting non-existent child ID returns 404 Not Found."""
+        self.authenticate_user(self.parent1)
+        response = self.client.get('/api/v1/children/999999/')
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+

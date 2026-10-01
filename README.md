@@ -194,9 +194,9 @@ The system implements a normalized 3NF relational design across 9 core entities:
 * **✅ Week 1:** Project initialization, clean structure, frontend/backend setup, health check API.
 * **✅ Week 2:** Database design, 3NF schema modeling, migrations, admin portal, and seed dataset.
 * **✅ Week 3:** Backend architecture, API v1 foundation, service layer, serializers, validation, and error envelopes.
-* **✅ Week 4 (Completed):** Authentication, JWT token lifecycle, password security (PBKDF2/bcrypt), and role-based access control (Parent, Specialist, Admin).
-* **⏳ Week 5 (Next):** Parent and child profile module.
-* **⏳ Week 6:** Activity library.
+* **✅ Week 4:** Authentication, JWT token lifecycle, password security (PBKDF2/SHA256), and role-based access control (Parent, Specialist, Admin).
+* **✅ Week 5 (Completed):** Parent and child profile module (Full Child CRUD, profile updates, strict ownership authorization, DSM-5 diagnostic tracking, and reference UI alignment).
+* **⏳ Week 6 (Next):** Activity library module.
 * **⏳ Week 7:** Activity assignment and completion tracking.
 * **⏳ Week 8:** Behavior tracking and incident logging.
 * **⏳ Week 9:** AI chatbot integration.

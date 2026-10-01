@@ -135,7 +135,57 @@ export class ApiService {
   }
 
   async getProfile() {
-    return this.request('/v1/auth/me/', { method: 'GET' });
+    return this.request('/v1/profile/', { method: 'GET' });
+  }
+
+  async updateProfile(profileData) {
+    const res = await this.request('/v1/profile/', {
+      method: 'PUT',
+      body: JSON.stringify(profileData),
+    });
+    if (res.success && res.data?.token) {
+      this.setAuth(res.data.token, res.data.user);
+    } else if (res.success && res.data?.email) {
+      // If data is the user object directly
+      const token = this.getToken();
+      this.setAuth(token, res.data);
+    }
+    return res;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Child Profile & Management API Endpoints (Week 5)
+  // ---------------------------------------------------------------------------
+  async getChildren(parentId = null) {
+    let endpoint = '/v1/children/';
+    if (parentId) {
+      endpoint += `?parent_id=${encodeURIComponent(parentId)}`;
+    }
+    return this.request(endpoint, { method: 'GET' });
+  }
+
+  async getChild(childId) {
+    return this.request(`/v1/children/${childId}/`, { method: 'GET' });
+  }
+
+  async createChild(childData) {
+    return this.request('/v1/children/', {
+      method: 'POST',
+      body: JSON.stringify(childData),
+    });
+  }
+
+  async updateChild(childId, childData) {
+    return this.request(`/v1/children/${childId}/`, {
+      method: 'PUT',
+      body: JSON.stringify(childData),
+    });
+  }
+
+  async deleteChild(childId) {
+    return this.request(`/v1/children/${childId}/`, {
+      method: 'DELETE',
+    });
   }
 
   async logout() {

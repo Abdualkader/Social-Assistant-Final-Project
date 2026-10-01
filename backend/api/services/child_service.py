@@ -1,6 +1,7 @@
 """
 Child Business Service Layer
 Separates business logic, query optimization, and RBAC authorization from API views.
+Week 5: Full CRUD lifecycle with strict Parent Ownership enforcement.
 """
 
 from django.shortcuts import get_object_or_404
@@ -41,7 +42,8 @@ class ChildService:
     def get_child_by_id(child_id, user):
         """
         Retrieves a single child by primary key and verifies RBAC access rights.
-        Raises PermissionDenied if user has no authorization for this child.
+        Raises PermissionDenied (403) if user has no authorization for this child.
+        Raises Http404 if child does not exist.
         """
         child = get_object_or_404(Child.objects.select_related('parent'), pk=child_id)
 
@@ -88,7 +90,7 @@ class ChildService:
         if user.role == User.Role.PARENT:
             # Force parent to the authenticated user to prevent ID tampering
             validated_data['parent'] = user
-        elif user.role == User.Role.ADMINISTRATOR or user.is_staff:
+        elif user.role == User.Role.ADMINISTRATOR or user.is_staff or user.is_superuser:
             if 'parent' not in validated_data:
                 first_parent = User.objects.filter(role=User.Role.PARENT).first()
                 if not first_parent:
@@ -96,3 +98,59 @@ class ChildService:
                 validated_data['parent'] = first_parent
 
         return Child.objects.create(**validated_data)
+
+    @staticmethod
+    def update_child(child_id, validated_data, user):
+        """
+        Updates an existing child profile under strict RBAC rules:
+        - Only the owning parent or an administrator can modify child information.
+        - Specialists cannot update child profiles.
+        - Foreign key re-assignment (parent tampering) is disallowed for parents.
+        """
+        child = ChildService.get_child_by_id(child_id, user)
+
+        if user.role == User.Role.SPECIALIST:
+            raise PermissionDenied("Specialists and teachers do not have permission to modify child profiles.")
+
+        if user.role == User.Role.PARENT and child.parent_id != user.id:
+            raise PermissionDenied("You do not have permission to modify another parent's child profile.")
+
+        # Update allowed fields
+        editable_fields = [
+            'name',
+            'date_of_birth',
+            'diagnosis_info',
+            'relationship',
+            'developmental_level',
+            'sensory_notes',
+        ]
+
+        for field in editable_fields:
+            if field in validated_data:
+                setattr(child, field, validated_data[field])
+
+        # Only administrator can reassign parent
+        if (user.role == User.Role.ADMINISTRATOR or user.is_staff or user.is_superuser) and 'parent' in validated_data:
+            child.parent = validated_data['parent']
+
+        child.save()
+        return child
+
+    @staticmethod
+    def delete_child(child_id, user):
+        """
+        Deletes a child profile under strict RBAC rules:
+        - Only the owning parent or an administrator can delete a child profile.
+        - Specialists cannot delete child profiles.
+        - Cross-parent deletion is strictly forbidden (raises PermissionDenied).
+        """
+        child = ChildService.get_child_by_id(child_id, user)
+
+        if user.role == User.Role.SPECIALIST:
+            raise PermissionDenied("Specialists and teachers do not have permission to delete child profiles.")
+
+        if user.role == User.Role.PARENT and child.parent_id != user.id:
+            raise PermissionDenied("You do not have permission to delete another parent's child profile.")
+
+        child.delete()
+        return True

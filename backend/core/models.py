@@ -65,6 +65,12 @@ class Child(models.Model):
         EVALUATION = 'EVALUATION', 'Under Clinical Evaluation'
         OTHER = 'OTHER', 'Other / Unspecified'
 
+    class RelationshipType(models.TextChoices):
+        MOTHER = 'MOTHER', 'Mother'
+        FATHER = 'FATHER', 'Father'
+        GUARDIAN = 'GUARDIAN', 'Legal Guardian'
+        OTHER = 'OTHER', 'Other / Caregiver'
+
     parent = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
@@ -81,6 +87,13 @@ class Child(models.Model):
         default=DiagnosisLevel.LEVEL_1,
         help_text="ASD diagnostic classification"
     )
+    relationship = models.CharField(
+        max_length=30,
+        choices=RelationshipType.choices,
+        default=RelationshipType.MOTHER,
+        blank=True,
+        help_text="Parent relationship to the child (e.g. Mother, Father, Guardian)"
+    )
     developmental_level = models.CharField(
         max_length=255,
         help_text="Developmental summary (e.g. Non-verbal, emerging speech, motor delays)"
@@ -91,6 +104,15 @@ class Child(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    @property
+    def age(self):
+        """Calculates child's current age in whole years."""
+        from datetime import date
+        today = date.today()
+        return today.year - self.date_of_birth.year - (
+            (today.month, today.day) < (self.date_of_birth.month, self.date_of_birth.day)
+        )
 
     class Meta:
         verbose_name = 'Child'

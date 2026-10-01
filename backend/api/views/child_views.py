@@ -1,6 +1,7 @@
 """
 Child API Views
 Enforces JWT authentication and Role-Based Access Control (RBAC).
+Week 5: Full CRUD operations for child profiles.
 """
 
 from rest_framework.decorators import api_view, permission_classes
@@ -40,12 +41,37 @@ def child_list_create_view(request):
         )
 
 
-@api_view(['GET'])
+@api_view(['GET', 'PUT', 'PATCH', 'DELETE'])
 @permission_classes([IsAuthenticated])
 def child_detail_view(request, pk):
     """
-    GET /api/v1/children/<pk>/ - Retrieve single child details (Protected by RBAC)
+    GET    /api/v1/children/<pk>/ - Retrieve single child details (Protected by RBAC)
+    PUT    /api/v1/children/<pk>/ - Update complete child profile (Parents & Admins only)
+    PATCH  /api/v1/children/<pk>/ - Partially update child profile (Parents & Admins only)
+    DELETE /api/v1/children/<pk>/ - Delete child profile (Owning Parent & Admins only)
     """
-    child = ChildService.get_child_by_id(pk, request.user)
-    serializer = ChildSerializer(child)
-    return success_response(data=serializer.data)
+    if request.method == 'GET':
+        child = ChildService.get_child_by_id(pk, request.user)
+        serializer = ChildSerializer(child)
+        return success_response(data=serializer.data)
+
+    elif request.method in ('PUT', 'PATCH'):
+        partial = (request.method == 'PATCH')
+        child = ChildService.get_child_by_id(pk, request.user)
+        serializer = ChildSerializer(child, data=request.data, partial=partial)
+        serializer.is_valid(raise_exception=True)
+        updated_child = ChildService.update_child(pk, serializer.validated_data, request.user)
+        output_serializer = ChildSerializer(updated_child)
+        return success_response(
+            data=output_serializer.data,
+            message="Child profile updated successfully.",
+            status_code=status.HTTP_200_OK
+        )
+
+    elif request.method == 'DELETE':
+        ChildService.delete_child(pk, request.user)
+        return success_response(
+            data=None,
+            message="Child profile deleted successfully.",
+            status_code=status.HTTP_200_OK
+        )

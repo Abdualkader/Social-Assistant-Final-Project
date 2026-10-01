@@ -150,6 +150,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
     Safe public/private representation of a User. Never exposes passwords.
     """
     name = serializers.SerializerMethodField()
+    role_display = serializers.CharField(source='get_role_display', read_only=True)
 
     class Meta:
         model = User
@@ -160,11 +161,98 @@ class UserProfileSerializer(serializers.ModelSerializer):
             'last_name',
             'email',
             'role',
+            'role_display',
             'phone_number',
             'profile_metadata',
             'created_at',
         ]
-        read_only_fields = ['id', 'email', 'role', 'created_at']
+        read_only_fields = ['id', 'email', 'role', 'role_display', 'created_at']
 
     def get_name(self, obj):
         return obj.get_full_name() or obj.username
+
+
+class UserProfileUpdateSerializer(serializers.ModelSerializer):
+    """
+    Serializer for updating editable user profile information.
+    Strictly forbids modifying user ID, security/password fields, or authorization role.
+    """
+    name = serializers.CharField(
+        required=False,
+        max_length=200,
+        allow_blank=False,
+        help_text="Full name (automatically distributed to first_name and last_name)"
+    )
+    email = serializers.EmailField(required=False)
+    phone_number = serializers.CharField(required=False, max_length=30, allow_blank=True)
+    profile_metadata = serializers.JSONField(required=False)
+
+    class Meta:
+        model = User
+        fields = [
+            'name',
+            'first_name',
+            'last_name',
+            'email',
+            'phone_number',
+            'profile_metadata',
+        ]
+
+    def validate_name(self, value):
+        trimmed = value.strip()
+        if len(trimmed) < 2:
+            raise serializers.ValidationError("Name must be at least 2 characters long.")
+        if len(trimmed) > 150:
+            raise serializers.ValidationError("Name cannot exceed 150 characters.")
+        return trimmed
+
+    def validate_email(self, value):
+        normalized = value.lower().strip()
+        user = self.instance
+        if user and User.objects.filter(email__iexact=normalized).exclude(pk=user.pk).exists():
+            raise serializers.ValidationError("An account with this email address already exists.")
+        return normalized
+
+    def validate_phone_number(self, value):
+        if value:
+            trimmed = value.strip()
+            if len(trimmed) > 30:
+                raise serializers.ValidationError("Phone number cannot exceed 30 characters.")
+            return trimmed
+        return ""
+
+    def validate_profile_metadata(self, value):
+        if value is not None and not isinstance(value, dict):
+            raise serializers.ValidationError("Profile metadata must be a valid JSON object/dictionary.")
+        return value
+
+    def update(self, instance, validated_data):
+        # Handle full name
+        if 'name' in validated_data:
+            full_name = validated_data.pop('name').strip()
+            parts = full_name.split(' ', 1)
+            instance.first_name = parts[0]
+            instance.last_name = parts[1] if len(parts) > 1 else ''
+
+        if 'first_name' in validated_data:
+            instance.first_name = validated_data['first_name'].strip()
+
+        if 'last_name' in validated_data:
+            instance.last_name = validated_data['last_name'].strip()
+
+        if 'email' in validated_data:
+            instance.email = validated_data['email']
+
+        if 'phone_number' in validated_data:
+            instance.phone_number = validated_data['phone_number']
+
+        if 'profile_metadata' in validated_data:
+            meta = instance.profile_metadata or {}
+            new_meta = validated_data['profile_metadata']
+            if isinstance(new_meta, dict):
+                meta.update(new_meta)
+                instance.profile_metadata = meta
+
+        # Security check: Ensure role, id, password, is_staff, is_superuser cannot be mutated
+        instance.save()
+        return instance

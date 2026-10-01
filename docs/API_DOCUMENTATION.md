@@ -199,35 +199,102 @@ Confirms client-side token discard and session termination.
 
 ---
 
-## 4. Protected Domain Endpoints
+---
 
-### 4.1 Children Profiles (`/api/v1/children/`)
+## 4. Parent Profile & Child Domain Endpoints (Week 5)
 
-* **`GET /api/v1/children/`**
+### 4.1 Parent Profile (`/api/v1/profile/`)
+
+* **`GET /api/v1/profile/`** (also accessible at `/api/v1/profile`)
   * **Authorization:** Required (`Bearer <token>`)
-  * **RBAC Filtering:**
-    * Parents: Returns only children belonging to `request.user`.
-    * Specialists: Returns only children linked with approved `SpecialistChildAssignment`.
-    * Administrators: Returns all children (supports `?parent_id=` query filter).
-  * **Response:** Array of child profile objects wrapped in `{ success: true, data: [...] }`.
+  * **Description:** Retrieves the authenticated parent/user's profile information including name, email, role, phone number, creation timestamp, and metadata.
+  * **Response Sample (`200 OK`):**
+```json
+{
+  "success": true,
+  "data": {
+    "user": {
+      "id": 1,
+      "name": "Sarah Al-Mansoor",
+      "email": "sarah.parent@example.com",
+      "role": "PARENT",
+      "role_display": "Parent / Caregiver",
+      "phone_number": "+966 50 123 4567",
+      "created_at": "2026-10-01T12:00:00Z",
+      "profile_metadata": {
+        "preferred_language": "en",
+        "bio": "Member of Riyadh ASD Family Circle"
+      }
+    }
+  },
+  "message": "User profile retrieved successfully"
+}
+```
 
-* **`POST /api/v1/children/`**
-  * **Authorization:** Parents and Administrators only (`Bearer <token>`)
-  * **RBAC Rule:** Automatically binds `parent = request.user` for Parents. Specialists receive `403 Forbidden`.
+* **`PUT /api/v1/profile/`** (also supports `PATCH`)
+  * **Authorization:** Required (`Bearer <token>`)
+  * **Description:** Updates editable profile fields for the authenticated user.
+  * **Allowed Editable Fields:** `name`, `email`, `phone_number`, `profile_metadata`.
+  * **Locked / Protected Fields:** `id`, `role`, `is_staff`, `is_superuser`, `password` cannot be modified through this endpoint.
+  * **Validation:** Name must be at least 2 characters. Email must be valid and unique across active users.
   * **Request Body:**
 ```json
 {
-  "name": "Tariq",
-  "date_of_birth": "2018-06-15",
+  "name": "Sarah Al-Mansoor",
+  "email": "sarah.parent@example.com",
+  "phone_number": "+966 50 987 6543",
+  "profile_metadata": {
+    "preferred_language": "ar",
+    "bio": "Updated caregiver notes"
+  }
+}
+```
+
+---
+
+### 4.2 Children Profiles (`/api/v1/children/`)
+
+* **`GET /api/v1/children/`** (also accessible at `/api/v1/children`)
+  * **Authorization:** Required (`Bearer <token>`)
+  * **RBAC Filtering & Ownership Enforcement:**
+    * Parents: Returns ONLY children belonging to `request.user`.
+    * Specialists: Returns only children linked with approved `SpecialistChildAssignment`.
+    * Administrators: Returns all children (supports `?parent_id=` query filter).
+  * **Response:** Array of child profile objects with calculated `age`, `relationship_display`, and `diagnosis_display`.
+
+* **`POST /api/v1/children/`**
+  * **Authorization:** Parents and Administrators only (`Bearer <token>`)
+  * **RBAC Rule:** Automatically binds `parent = request.user` for Parents. Client-supplied `parent` ID is safely ignored/prevented. Specialists receive `403 Forbidden`.
+  * **Validation:**
+    * `name`: Required, min 2 characters, max 150 characters.
+    * `date_of_birth`: Required, valid date, cannot be in the future.
+    * `relationship`: Required choice (`MOTHER`, `FATHER`, `GUARDIAN`, `OTHER`).
+    * `diagnosis_info`: Required choice (`LEVEL_1`, `LEVEL_2`, `LEVEL_3`, `EVALUATION`, `OTHER`).
+    * `developmental_level`: Required, min 3 characters, max 255 characters.
+    * `sensory_notes`: Optional text up to 2000 characters.
+  * **Request Body:**
+```json
+{
+  "name": "Rayan",
+  "date_of_birth": "2019-04-12",
+  "relationship": "MOTHER",
   "diagnosis_info": "LEVEL_2",
-  "developmental_level": "Emerging verbal communication",
-  "sensory_notes": "Sensitive to loud whistles"
+  "developmental_level": "Emerging verbal speech, working on eye contact",
+  "sensory_notes": "Sensitive to sudden sirens; calmed by weighted lap pad"
 }
 ```
 
 * **`GET /api/v1/children/<pk>/`**
   * **Authorization:** Required (`Bearer <token>`)
-  * **RBAC Rule:** Returns 200 if authorized for this child. Returns `403 Forbidden` if another parent attempts unauthorized access.
+  * **Ownership Rule:** Backend verifies ownership. Returns `200 OK` if child belongs to `request.user`. Returns `403 Forbidden` if another parent attempts unauthorized access (`Parent A` cannot access `Parent B`'s child). Returns `404 Not Found` if child does not exist.
+
+* **`PUT /api/v1/children/<pk>/`** (also supports `PATCH`)
+  * **Authorization:** Required (`Bearer <token>`)
+  * **Ownership Rule:** Verifies ownership. Returns `403 Forbidden` if user is not the owning parent or administrator. Updates allowed fields with validation.
+
+* **`DELETE /api/v1/children/<pk>/`**
+  * **Authorization:** Required (`Bearer <token>`)
+  * **Ownership Rule:** Verifies ownership. Returns `403 Forbidden` if user is not the owning parent or administrator. Deletes the child record and returns `204 No Content` or `200 OK`.
 
 ---
 
