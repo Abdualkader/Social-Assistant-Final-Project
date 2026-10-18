@@ -84,10 +84,26 @@ ASGI_APPLICATION = 'config.asgi.application'
 AUTH_USER_MODEL = 'core.User'
 
 # Database Configuration
-# Week 2: Normalized 3NF Schema with dynamic environment variable support
-DATABASE_URL = os.getenv('DATABASE_URL', f'sqlite:///{BASE_DIR / "db.sqlite3"}')
+# Default: XAMPP MySQL (MariaDB / MySQL on localhost:3306)
+DB_ENGINE = os.getenv('DB_ENGINE')
+DATABASE_URL = os.getenv('DATABASE_URL')
 
-if DATABASE_URL.startswith('sqlite:///'):
+if DB_ENGINE:
+    DATABASES = {
+        'default': {
+            'ENGINE': DB_ENGINE,
+            'NAME': os.getenv('DB_NAME', 'social_assistant_db'),
+            'USER': os.getenv('DB_USER', 'root'),
+            'PASSWORD': os.getenv('DB_PASSWORD', ''),
+            'HOST': os.getenv('DB_HOST', '127.0.0.1'),
+            'PORT': str(os.getenv('DB_PORT', '3306')),
+            'OPTIONS': {
+                'charset': 'utf8mb4',
+                'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+            } if 'mysql' in DB_ENGINE else {}
+        }
+    }
+elif DATABASE_URL and DATABASE_URL.startswith('sqlite:///'):
     sqlite_path = DATABASE_URL.replace('sqlite:///', '')
     DATABASES = {
         'default': {
@@ -95,30 +111,40 @@ if DATABASE_URL.startswith('sqlite:///'):
             'NAME': Path(sqlite_path) if sqlite_path.startswith('/') or ':' in sqlite_path else BASE_DIR / sqlite_path,
         }
     }
-elif DATABASE_URL.startswith('mysql://'):
+elif DATABASE_URL and DATABASE_URL.startswith('mysql://'):
     import urllib.parse
     url = urllib.parse.urlparse(DATABASE_URL)
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.mysql',
-            'NAME': url.path[1:],
-            'USER': url.username,
-            'PASSWORD': url.password,
-            'HOST': url.hostname,
-            'PORT': url.port or 3306,
+            'NAME': url.path.lstrip('/') or os.getenv('DB_NAME', 'social_assistant_db'),
+            'USER': url.username or os.getenv('DB_USER', 'root'),
+            'PASSWORD': url.password or os.getenv('DB_PASSWORD', ''),
+            'HOST': url.hostname or os.getenv('DB_HOST', '127.0.0.1'),
+            'PORT': str(url.port or os.getenv('DB_PORT', '3306')),
             'OPTIONS': {
                 'charset': 'utf8mb4',
+                'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
             }
         }
     }
 else:
-    # Default fallback
+    # Default: XAMPP MySQL (root, no password, 127.0.0.1:3306)
     DATABASES = {
         'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': os.getenv('DB_NAME', 'social_assistant_db'),
+            'USER': os.getenv('DB_USER', 'root'),
+            'PASSWORD': os.getenv('DB_PASSWORD', ''),
+            'HOST': os.getenv('DB_HOST', '127.0.0.1'),
+            'PORT': str(os.getenv('DB_PORT', '3306')),
+            'OPTIONS': {
+                'charset': 'utf8mb4',
+                'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+            }
         }
     }
+
 
 
 # Password validation

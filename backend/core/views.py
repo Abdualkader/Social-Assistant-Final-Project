@@ -18,11 +18,28 @@ def health_check(request):
     Health-check endpoint validating backend server status.
     Expected response contains status: 'ok'.
     """
+    db_status = "connected"
+    db_engine = "unknown"
+    db_name = None
+    try:
+        from django.db import connection
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+        db_engine = connection.vendor
+        db_name = str(connection.settings_dict.get('NAME'))
+    except Exception as e:
+        db_status = f"error: {str(e)}"
+
     return Response({
         "status": "ok",
         "project": "Social Assistant Platform for Parents of Children with ASD",
         "version": "1.0.0",
         "environment": "development",
+        "database": {
+            "status": db_status,
+            "engine": db_engine,
+            "name": db_name,
+        },
         "timestamp": datetime.now(timezone.utc).isoformat()
     }, status=status.HTTP_200_OK)
 

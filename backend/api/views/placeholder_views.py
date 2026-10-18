@@ -136,12 +136,29 @@ def v1_health(request):
     """
     GET /api/v1/health/ - Versioned health check using standardized envelope
     """
+    db_status = "connected"
+    db_engine = "unknown"
+    db_name = None
+    try:
+        from django.db import connection
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+        db_engine = connection.vendor
+        db_name = str(connection.settings_dict.get('NAME'))
+    except Exception as e:
+        db_status = f"error: {str(e)}"
+
     return success_response(
         data={
             "status": "ok",
             "version": "1.0.0",
             "api_version": "v1",
-            "environment": "development"
+            "environment": "development",
+            "database": {
+                "status": db_status,
+                "engine": db_engine,
+                "name": db_name,
+            }
         },
         message="Social Assistant API v1 operational."
     )

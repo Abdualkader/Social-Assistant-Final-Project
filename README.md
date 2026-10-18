@@ -32,8 +32,9 @@ Caring for children with Autism Spectrum Disorder (ASD) requires consistent rout
 
 * **Backend:** Python 3.13+, Django 5.x, Django REST Framework (DRF), `django-cors-headers`, `python-dotenv`.
 * **Frontend:** Semantic HTML5, Vanilla CSS3 (calm, accessible, sensory-friendly palette), Modern JavaScript (ES Modules).
-* **Database:** SQLite (development in Weeks 1–2) / MySQL (target for production/final demo).
+* **Database:** MySQL / MariaDB (XAMPP on localhost:3306) with automated fallback to SQLite.
 * **Architecture:** Three-Tier Decoupled Architecture (Frontend ↔ RESTful API ↔ Relational Database).
+
 
 ---
 
@@ -71,23 +72,34 @@ Social Assistant Final Project/
 ---
 
 ## 4. Environment Configuration
-
+ 
 1. In the project root, copy `.env.example` to create your local `.env`:
    ```bash
    cp .env.example .env
    ```
-2. The default values in `.env.example` work out-of-the-box for local development:
+2. The default `.env` is pre-configured to connect to **XAMPP MySQL**:
    ```ini
    DEBUG=True
    SECRET_KEY=django-insecure-development-key-change-in-production-graduation-project
    ALLOWED_HOSTS=127.0.0.1,localhost,0.0.0.0
-   DATABASE_URL=sqlite:///db.sqlite3
+   DATABASE_URL=mysql://root:@127.0.0.1:3306/social_assistant_db
    ```
+3. **Start XAMPP MySQL**: Open XAMPP Control Panel and click **Start** next to MySQL (or run `C:\xampp\mysql_start.bat`).
+4. **Automated Setup (Optional - One Step)**:
+   You can run the automated setup script to verify connection, create `social_assistant_db`, apply migrations, and seed data:
+   * Double-click `setup_xampp_mysql.bat` (in project root) OR:
+     ```powershell
+     python backend\setup_mysql.py
+     ```
 
 ---
 
 ## 5. How to Run the Backend
 
+### Fast Option (Windows):
+Simply double-click **`run_backend.bat`** in the project root!
+
+### Manual Option:
 1. **Open a terminal** and navigate to the project directory:
    ```bash
    cd "Social Assistant Final Project"
@@ -117,9 +129,9 @@ Social Assistant Final Project/
    python backend/manage.py seed_data
    ```
 
-5. **Run automated database tests** (validates 9 schema & relationship test cases):
+5. **Run automated database tests** (validates 51 schema, auth, and API test cases):
    ```bash
-   python backend/manage.py test core
+   python backend/manage.py test
    ```
 
 6. **Start the Django development server**:
@@ -212,17 +224,25 @@ The system implements a normalized 3NF relational design across 9 core entities:
 
 ## 10. Automated Testing
 
-Run the full automated test suite (34 passing tests across schema integrity, API endpoints, authentication, and RBAC security):
+Run the full automated test suite (51 passing tests across schema integrity, API endpoints, authentication, RBAC security, and child profile CRUD):
 ```bash
 python backend/manage.py test core api
 ```
 * **Core Tests (9 tests):** Validates 3NF database schema, constraints, cascading rules, and seed verification.
-* **API Tests (25 tests):** Validates registration, password strength, duplicate email handling, login credential checks, JWT signature verification, token expiration, profile retrieval, horizontal privilege isolation, and specialist/admin scoping.
+* **API Tests (42 tests):** Validates registration, password strength, duplicate email handling, login credential checks, JWT signature verification, token expiration, profile retrieval/update, horizontal privilege isolation (anti-IDOR), and complete Child profile CRUD with DSM-5 diagnostic categories and future DOB guards.
 
 ---
 
 ## 11. Documentation Reference
 
+* **🎓 Mid-Evaluation Interactive Slide Deck (Weeks 1–5):**  
+  👉 **[docs/mid_evaluation_presentation.html](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/mid_evaluation_presentation.html)**
+* **📋 Mid-Evaluation Presentation Defense Manual & Committee Script (Weeks 1–5):**  
+  👉 **[docs/MID_EVALUATION_PRESENTATION_MANUAL.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/MID_EVALUATION_PRESENTATION_MANUAL.md)**
+* Milestone Progress Report (Week 5 - Parent & Child Profiles):  
+  👉 **[docs/WEEK_5_PROGRESS_REPORT.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/WEEK_5_PROGRESS_REPORT.md)**
+* Milestone Progress Presentation (Weeks 1–3 Interactive Slide Deck):  
+  👉 **[docs/presentation_week_3.html](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/presentation_week_3.html)**
 * Complete REST API specification (endpoints, request/response schemas, validation rules, JWT auth):  
   👉 **[docs/API_DOCUMENTATION.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/API_DOCUMENTATION.md)**
 * Milestone Progress Report (Week 4 - Authentication & RBAC):  
