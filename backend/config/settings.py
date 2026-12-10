@@ -85,28 +85,47 @@ ASGI_APPLICATION = 'config.asgi.application'
 AUTH_USER_MODEL = 'core.User'
 
 # Database Configuration
-# Dedicated to MySQL (XAMPP MariaDB / MySQL on 127.0.0.1:3306)
-DB_ENGINE = os.getenv('DB_ENGINE', 'django.db.backends.mysql')
-DB_NAME = os.getenv('DB_NAME', 'social_assistant_db')
-DB_USER = os.getenv('DB_USER', 'root')
+# Uses MySQL locally by default (XAMPP MariaDB / MySQL on 127.0.0.1:3306)
+# and supports SQLite when DB_ENGINE=django.db.backends.sqlite3 (for PythonAnywhere free tier).
+DB_ENGINE = os.getenv('DB_ENGINE', 'django.db.backends.mysql').strip()
+DB_NAME = os.getenv('DB_NAME', 'social_assistant_db').strip()
+DB_USER = os.getenv('DB_USER', 'root').strip()
 DB_PASSWORD = os.getenv('DB_PASSWORD', '')
-DB_HOST = os.getenv('DB_HOST', '127.0.0.1')
-DB_PORT = str(os.getenv('DB_PORT', '3306'))
+DB_HOST = os.getenv('DB_HOST', '127.0.0.1').strip()
+DB_PORT = str(os.getenv('DB_PORT', '3306')).strip()
+_database_url = os.getenv('DATABASE_URL', '').strip().lower()
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': DB_NAME,
-        'USER': DB_USER,
-        'PASSWORD': DB_PASSWORD,
-        'HOST': DB_HOST,
-        'PORT': DB_PORT,
-        'OPTIONS': {
-            'charset': 'utf8mb4',
-            'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+if DB_ENGINE.lower() in ('sqlite', 'sqlite3', 'django.db.backends.sqlite3') or _database_url.startswith('sqlite'):
+    if DB_NAME and DB_NAME != 'social_assistant_db':
+        _sqlite_path = Path(DB_NAME)
+        _sqlite_db_name = _sqlite_path if _sqlite_path.is_absolute() else (BASE_DIR / _sqlite_path)
+    else:
+        _sqlite_db_name = BASE_DIR / 'db.sqlite3'
+
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': _sqlite_db_name,
+            'OPTIONS': {
+                'timeout': 20,
+            },
         }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': DB_NAME,
+            'USER': DB_USER,
+            'PASSWORD': DB_PASSWORD,
+            'HOST': DB_HOST,
+            'PORT': DB_PORT,
+            'OPTIONS': {
+                'charset': 'utf8mb4',
+                'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+            },
+        }
+    }
 
 
 

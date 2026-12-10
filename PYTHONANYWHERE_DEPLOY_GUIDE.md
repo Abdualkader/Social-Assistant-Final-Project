@@ -1,29 +1,32 @@
 # دليل الاستضافة المجانية على PythonAnywhere (مشروع المساعد الاجتماعي)
 
-هذا الدليل يوضّح خطوات رفع وتشغيل مشروع **منصة المساعد الاجتماعي لأولياء أمور وأخصائيي أطفال طيف التوحد** مجاناً بالكامل على منصة **PythonAnywhere** (الخطة المجانية Beginner)، مع ربط قاعدة بيانات **MySQL** والملفات الثابتة (الواجهة الأمامية) وإعدادات الذكاء الاصطناعي عبر **OpenRouter**.
+هذا الدليل يوضّح خطوات رفع وتشغيل مشروع **منصة المساعد الاجتماعي لأولياء أمور وأخصائيي أطفال طيف التوحد** مجاناً بالكامل على منصة **PythonAnywhere** (الخطة المجانية Beginner)، باستخدام قاعدة بيانات **SQLite** (المدعومة مجاناً بالكامل دون الحاجة لترقية الحساب) والملفات الثابتة وإعدادات الذكاء الاصطناعي عبر **OpenRouter**.
 
 ---
 
-## ملاحظات مهمة قبل البدء (مقارنة بالخطة المجانية)
+## ملاحظات مهمة قبل البدء (الحساب المجاني)
 
-1. **الرابط العام للموقع:** سيكون من الشكل `https://USERNAME.pythonanywhere.com` (حيث `USERNAME` هو اسم حسابك على PythonAnywhere)، وسيعمل Django على تقديم الواجهة الأمامية (`frontend/`) وواجهات الـ API (`/api/`) من نفس النطاق تلقائياً.
-2. **قاعدة البيانات المجانية:** توفّر PythonAnywhere قاعدة بيانات **MySQL** مدمجة ومجانية، وبصيغة اسم مثل `USERNAME$social_assistant_db`.
+1. **قاعدة البيانات في الحساب المجاني (SQLite بدلاً من MySQL):**
+   - الحسابات المجانية الحديثة في PythonAnywhere تعرض رسالة `Upgrade required: MySQL is not available on free accounts` عند فتح تبويب **Databases**.
+   - تم تهيئة المشروع في `backend/config/settings.py` ليدعم **SQLite** تلقائياً عند تعيين `DB_ENGINE=django.db.backends.sqlite3`، مع الإبقاء على MySQL افتراضياً للتشغيل المحلي على XAMPP.
+   - لذلك **لا تحتاج** إلى فتح تبويب Databases أو إنشاء قاعدة MySQL عند النشر المجاني على PythonAnywhere.
+2. **الرابط العام للموقع:** سيكون من الشكل `https://USERNAME.pythonanywhere.com` (حيث `USERNAME` هو اسم حسابك على PythonAnywhere)، وسيقدّم Django الواجهة الأمامية (`frontend/`) وواجهات الـ API (`/api/`) من نفس النطاق تلقائياً.
 3. **الذكاء الاصطناعي (OpenRouter vs Gemini):**
    - في الخطة المجانية على PythonAnywhere، يتم تقييد الاتصالات الصادرة بقائمة نطاقات مسموحة (Allowlist).
-   - نطاق **OpenRouter** (`openrouter.ai`) مدرج ضمن القائمة المسموحة مجاناً ويعمل بشكل مباشر عند استخدام `AI_API_PROVIDER=openrouter` و `AI_MODEL_NAME=openrouter/free`.
-   - أما نطاق Google Gemini المباشر (`generativelanguage.googleapis.com`) فقد يكون محجوباً على الحسابات المجانية ما لم تطلب إضافته من دعم PythonAnywhere، لذلك يُنصح باستخدام OpenRouter في الاستضافة المجانية.
-4. **الأمان:** لا تقم أبداً برفع ملف `.env` أو أي مفاتيح API إلى GitHub. ملف `.gitignore` في المشروع يتجاهل `.env` تلقائياً.
+   - نطاق **OpenRouter** (`openrouter.ai`) يعمل على الحساب المجاني عند استخدام `AI_API_PROVIDER=openrouter` و `AI_MODEL_NAME=openrouter/free`.
+   - أما نطاق Google Gemini المباشر (`generativelanguage.googleapis.com`) فقد يكون محجوباً على الحسابات المجانية، لذلك يُنصح باستخدام OpenRouter في الاستضافة المجانية.
+4. **الأمان:** لا تقم أبداً برفع ملف `.env` أو ملفات قاعدة البيانات المحلية أو أي مفاتيح API إلى GitHub. ملف `.gitignore` يتجاهل `.env` و `*.sqlite3` تلقائياً.
 
 ---
 
 ## الخطوة 1: رفع التحديثات الأخيرة إلى GitHub
 
-من جهازك داخل مجلد المشروع الرئيسي (`Social Assistant Final Project`)، تأكد من رفع التعديلات الجديدة إلى المستودع (Repository) الخاص بك على GitHub:
+من جهازك داخل مجلد المشروع الرئيسي (`Social Assistant Final Project`)، تأكد من رفع آخر التعديلات (بما فيها دعم SQLite في `settings.py`) إلى GitHub:
 
 ```bash
 git status
 git add .
-git commit -m "Configure project for PythonAnywhere free hosting"
+git commit -m "Configure SQLite and PythonAnywhere free hosting support"
 git push origin master
 ```
 
@@ -31,17 +34,19 @@ git push origin master
 
 ---
 
-## الخطوة 2: إنشاء حساب مجاني وسحب المشروع في PythonAnywhere
+## الخطوة 2: سحب المشروع في PythonAnywhere
 
-1. أنشئ حساباً مجانياً (Beginner account) على [pythonanywhere.com](https://www.pythonanywhere.com/).
+1. ادخل إلى حسابك المجاني على [pythonanywhere.com](https://www.pythonanywhere.com/).
 2. من لوحة التحكم، افتح **Consoles** ← **Bash**.
-3. اسحب المشروع من GitHub إلى مجلدك الرئيسي (استبدل رابط المستودع برابطك إذا لزم):
+3. اسحب المشروع من GitHub إلى مجلدك الرئيسي:
 
 ```bash
 cd ~
 git clone https://github.com/Abdualkader/Social-Assistant-Final-Project.git social_assistant
 cd ~/social_assistant
 ```
+
+*(إذا كنت قد سحبت المشروع مسبقاً، نفّذ فقط `cd ~/social_assistant && git pull origin master`).*
 
 ---
 
@@ -52,30 +57,14 @@ cd ~/social_assistant
 ```bash
 mkvirtualenv --python=/usr/bin/python3.13 sa-venv
 pip install --upgrade pip
-pip install -r ~/social_assistant/backend/requirements.txt
+pip install Django djangorestframework django-cors-headers python-dotenv PyJWT cryptography pandas numpy
 ```
 
-> **ملاحظة في حال فشل تثبيت `mysqlclient`:**
-> إذا واجهت خطأ أثناء بناء `mysqlclient`، فإن المشروع مهيّأ مسبقاً للعمل عبر `PyMySQL` (موجود في `backend/config/__init__.py` من خلال `pymysql.install_as_MySQLdb()`). يمكنك تثبيت بقية الحزم مباشرة عبر:
-> ```bash
-> pip install Django djangorestframework django-cors-headers python-dotenv PyJWT cryptography pymysql pandas numpy
-> ```
+> **ملاحظة:** استخدام SQLite على PythonAnywhere لا يحتاج إلى تثبيت `mysqlclient` أو تجميع أي مكتبات C لـ MySQL، مما يجعل التثبيت أسرع وأكثر سلاسة ويوفر من مساحة الـ 512MB المجانية. (وإذا أردت تثبيت كامل `requirements.txt` لاحقاً عند الترقية إلى خطة مدفوعة مع MySQL يمكنك تشغيل `pip install -r ~/social_assistant/backend/requirements.txt`).
 
 ---
 
-## الخطوة 4: إنشاء قاعدة بيانات MySQL في PythonAnywhere
-
-1. افتح تبويب **Databases** في لوحة تحكم PythonAnywhere.
-2. إذا طُلب منك إنشاء كلمة مرور لـ MySQL لأول مرة، قم بتعيين كلمة مرور واحفظها جيداً.
-3. في قسم **Create a database**، اكتب اسم القاعدة: `social_assistant_db` ثم اضغط **Create**.
-4. دوّن البيانات التي تظهر لك في نفس الصفحة:
-   - **Database host address:** يكون عادةً `USERNAME.mysql.pythonanywhere-services.com`
-   - **Username:** هو `USERNAME`
-   - **Database name:** هو `USERNAME$social_assistant_db`
-
----
-
-## الخطوة 5: إنشاء ملف `.env` على الخادم
+## الخطوة 4: إنشاء ملف `.env` على الخادم (إعداد SQLite)
 
 في نافذة **Bash**، أنشئ ملف `.env` داخل مجلد `backend`:
 
@@ -83,7 +72,7 @@ pip install -r ~/social_assistant/backend/requirements.txt
 nano ~/social_assistant/backend/.env
 ```
 
-ألصق المحتوى التالي بعد استبدال `USERNAME` و `YOUR_MYSQL_PASSWORD` و `YOUR_OPENROUTER_API_KEY` ووضع `SECRET_KEY` قوي:
+ألصق المحتوى التالي بعد استبدال `USERNAME` و `YOUR_OPENROUTER_API_KEY` ووضع `SECRET_KEY` طويل وعشوائي:
 
 ```ini
 DEBUG=False
@@ -92,12 +81,8 @@ ALLOWED_HOSTS=USERNAME.pythonanywhere.com
 CORS_ALLOWED_ORIGINS=https://USERNAME.pythonanywhere.com
 CSRF_TRUSTED_ORIGINS=https://USERNAME.pythonanywhere.com
 
-DB_ENGINE=django.db.backends.mysql
-DB_NAME=USERNAME$social_assistant_db
-DB_USER=USERNAME
-DB_PASSWORD=YOUR_MYSQL_PASSWORD
-DB_HOST=USERNAME.mysql.pythonanywhere-services.com
-DB_PORT=3306
+DB_ENGINE=django.db.backends.sqlite3
+DB_NAME=db.sqlite3
 
 AI_API_PROVIDER=openrouter
 AI_MODEL_NAME=openrouter/free
@@ -108,9 +93,9 @@ AI_API_KEY=YOUR_OPENROUTER_API_KEY
 
 ---
 
-## الخطوة 6: ترحيل الجداول وبذر البيانات التجريبية وتجميع الملفات الثابتة
+## الخطوة 5: إنشاء قاعدة بيانات SQLite وبذر البيانات وتجميع الملفات الثابتة
 
-من نافذة **Bash** (تأكد أن البيئة `(sa-venv)` نشطة):
+من نافذة **Bash** (تأكد أن البيئة `(sa-venv)` نشطة، وإلا شغّل `workon sa-venv`):
 
 ```bash
 cd ~/social_assistant/backend
@@ -120,9 +105,11 @@ python manage.py seed_data
 python manage.py collectstatic --noinput
 ```
 
+سينشئ الأمر `migrate` ملف قاعدة البيانات في المسار `/home/USERNAME/social_assistant/backend/db.sqlite3` تلقائياً، وسيقوم `seed_data` بإضافة الحسابات والبيانات التجريبية.
+
 ---
 
-## الخطوة 7: إعداد تطبيق الويب (Web Tab) وملف WSGI
+## الخطوة 6: إعداد تطبيق الويب (Web Tab) وملف WSGI
 
 1. افتح تبويب **Web** ← **Add a new web app**.
 2. اختر النطاق المجاني `USERNAME.pythonanywhere.com`.
@@ -158,9 +145,9 @@ application = get_wsgi_application()
 
 ---
 
-## الخطوة 8: ضبط الملفات الثابتة (Static files) وتشغيل الموقع
+## الخطوة 7: ضبط الملفات الثابتة (Static files) وتشغيل الموقع
 
-في تبويب **Web** ← قسم **Static files**، أضف المداخل الأربعة التالية لكي يقدّم خادم الويب ملفات Django Admin والواجهة الأمامية بأعلى سرعة:
+في تبويب **Web** ← قسم **Static files**، أضف المداخل الأربعة التالية:
 
 | URL | Directory |
 | :--- | :--- |
@@ -173,16 +160,16 @@ application = get_wsgi_application()
 
 ---
 
-## الخطوة 9: التحقق بعد النشر واستكشاف الأخطاء
+## الخطوة 8: التحقق بعد النشر واستكشاف الأخطاء
 
 1. افتح في المتصفح:
-   - `https://USERNAME.pythonanywhere.com/` (يجب أن تظهر الصفحة الرئيسية للمنصة وتتحقق حالة `/api/health/` بنجاح).
-   - `https://USERNAME.pythonanywhere.com/api/health/` (يجب أن يرجع استجابة JSON لحالة الخادم).
+   - `https://USERNAME.pythonanywhere.com/` (يجب أن تظهر الصفحة الرئيسية وتظهر حالة الاتصال بـ API متصلة).
+   - `https://USERNAME.pythonanywhere.com/api/health/` (يجب أن يرجع JSON وتظهر قيمة `database.engine` كـ `sqlite`).
 2. إذا ظهر خطأ **500** أو لم يفتح الموقع، راجع سجل الأخطاء من تبويب **Web** ← **Error log**.
 3. **أشهر الأخطاء السريعة وحلولها:**
    - **Bad Request (400):** تأكد أن `ALLOWED_HOSTS` في `.env` يطابق `USERNAME.pythonanywhere.com` بدون `https://`.
    - **CSRF Verification Failed (403):** تأكد أن `CSRF_TRUSTED_ORIGINS` يحتوي على `https://USERNAME.pythonanywhere.com`.
-   - **فشل اتصال قاعدة البيانات:** راجع قيم `DB_NAME` (`USERNAME$social_assistant_db`) و `DB_HOST` (`USERNAME.mysql.pythonanywhere-services.com`).
+   - **`no such table` في SQLite:** تأكد من تنفيذ `python manage.py migrate` و `python manage.py seed_data` داخل `~/social_assistant/backend` مع وجود `DB_ENGINE=django.db.backends.sqlite3` في `backend/.env`، ثم اضغط **Reload** في تبويب **Web**.
 4. **تنبيه الخطة المجانية (التجديد الدوري):** الحساب المجاني في PythonAnywhere يتطلب الدخول إلى تبويب **Web** والضغط على زر **Run until 3 months from today** كل 3 أشهر للإبقاء على الموقع متاحاً على الإنترنت.
 
 ---
