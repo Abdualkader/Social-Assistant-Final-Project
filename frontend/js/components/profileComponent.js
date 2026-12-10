@@ -1,207 +1,170 @@
 /**
- * Reusable Parent Profile Component
- * Week 5: Parent & Child Profile Module
- * Handles viewing and editing editable profile fields with validation and security protection.
+ * Profile Component — Account & Caregiver Preferences
+ * Full bilingual AR/EN support with clean sensory-friendly card layout
  */
+import { api } from '../api.js?v=20261211_v10';
+import { i18n, t } from '../i18n.js?v=20261211_v10';
+import { escapeHtml, showToast } from '../ui.js?v=20261211_v10';
 
-import { api } from '../api.js';
+function tr(key, arFallback, enFallback) {
+  const val = t(key);
+  if (val && val !== key) return val;
+  return i18n.getLang() === 'ar' ? arFallback : enFallback;
+}
 
 export function renderProfileComponent(container, { user, onProfileUpdated }) {
+  let currentUser = { ...(user || {}) };
   let isEditing = false;
 
-  function render() {
+  const render = () => {
+    const meta = currentUser.profile_metadata || {};
+    const fullName =
+      currentUser.name ||
+      `${currentUser.first_name || ''} ${currentUser.last_name || ''}`.trim() ||
+      tr('dash_user_fallback', 'مستخدم', 'User');
+    const initials = fullName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((s) => s[0])
+      .join('')
+      .toUpperCase() || 'U';
+    const roleLabel =
+      currentUser.role === 'SPECIALIST'
+        ? tr('role_specialist', 'أخصائي', 'Specialist')
+        : tr('role_parent', 'ولي أمر', 'Parent');
+    const langCode = meta.preferred_language || i18n.getLang();
+    const langLabel = langCode === 'ar' ? 'العربية (Arabic)' : 'English (الإنجليزية)';
+    const joinedDate = currentUser.created_at
+      ? i18n.formatDate(currentUser.created_at, { year: 'numeric', month: 'short', day: 'numeric' })
+      : tr('prof_recently', 'مؤخراً', 'Recently');
+    const notSet = tr('prof_not_provided', 'غير محدد', 'Not provided');
+
     container.innerHTML = `
-      <div class="profile-card">
-        <div class="profile-header-strip">
-          <div style="display: flex; align-items: center; gap: 1rem;">
-            <div class="profile-avatar-large" aria-hidden="true">
-              ${user.first_name ? user.first_name[0].toUpperCase() : '👤'}
-            </div>
-            <div>
-              <h2 style="font-size: 1.45rem; font-weight: 800; color: #0f172a; margin-bottom: 2px;">
-                ${user.name || (user.first_name + ' ' + (user.last_name || '')).trim() || user.email}
-              </h2>
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <span class="role-tag parent" style="font-size: 0.75rem; padding: 2px 8px;">
-                  🛡️ ${user.role_display || user.role}
-                </span>
-                <span style="font-size: 0.85rem; color: #64748b;">
-                  Member since ${formatDate(user.created_at)}
-                </span>
-              </div>
+      <div class="profile-container">
+        <div class="profile-header-card">
+          <div class="profile-avatar-circle" aria-hidden="true">${escapeHtml(initials)}</div>
+          <div class="profile-header-info">
+            <h2>${escapeHtml(fullName)}</h2>
+            <p class="profile-email">${escapeHtml(currentUser.email || '')}</p>
+            <div class="profile-badges">
+              <span class="badge badge-primary">${escapeHtml(roleLabel)}</span>
+              <span class="badge badge-neutral">${escapeHtml(tr('prof_joined', 'انضم:', 'Joined:'))} ${escapeHtml(joinedDate)}</span>
             </div>
           </div>
-          <div>
-            ${!isEditing ? `
-              <button id="btn-toggle-edit-profile" class="btn btn-outline btn-sm">
-                ✏️ Edit Profile
-              </button>
-            ` : `
-              <button id="btn-cancel-edit-profile" class="btn btn-outline btn-sm">
-                ✕ Cancel
-              </button>
-            `}
+          <div class="profile-header-actions">
+            ${
+              !isEditing
+                ? `<button class="btn btn-primary" id="btn-edit-profile" type="button">✏️ ${escapeHtml(tr('prof_edit_btn', 'تعديل الملف الشخصي', 'Edit Profile'))}</button>`
+                : ''
+            }
           </div>
         </div>
 
-        <div id="profile-alert-box"></div>
+        <div id="profile-alert-area" aria-live="polite"></div>
 
-        ${!isEditing ? renderViewMode() : renderEditMode()}
+        ${
+          isEditing
+            ? `
+          <form id="profile-edit-form" class="profile-card form-card" novalidate>
+            <h3>${escapeHtml(tr('prof_update_title', 'تحديث المعلومات الشخصية', 'Update Personal Information'))}</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="prof-name">${escapeHtml(tr('prof_full_name', 'الاسم الكامل', 'Full Name'))} *</label>
+                <input type="text" id="prof-name" required value="${escapeHtml(currentUser.name || fullName)}" autocomplete="name" />
+              </div>
+              <div class="form-group">
+                <label for="prof-email">${escapeHtml(tr('prof_email', 'البريد الإلكتروني', 'Email Address'))} *</label>
+                <input type="email" id="prof-email" required value="${escapeHtml(currentUser.email || '')}" dir="ltr" autocomplete="email" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="prof-phone">${escapeHtml(tr('prof_phone', 'رقم الهاتف', 'Phone Number'))}</label>
+                <input type="tel" id="prof-phone" value="${escapeHtml(currentUser.phone_number || '')}" placeholder="+966 5x xxx xxxx" dir="ltr" />
+              </div>
+              <div class="form-group">
+                <label for="prof-lang">${escapeHtml(tr('prof_pref_lang', 'اللغة المفضلة', 'Preferred Language'))}</label>
+                <select id="prof-lang">
+                  <option value="ar" ${langCode === 'ar' ? 'selected' : ''}>العربية (Arabic)</option>
+                  <option value="en" ${langCode === 'en' ? 'selected' : ''}>English (الإنجليزية)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="prof-support">${escapeHtml(tr('prof_support_group', 'مجموعة الدعم / المركز', 'Support Group / Center'))}</label>
+              <input type="text" id="prof-support" value="${escapeHtml(meta.support_group || '')}" placeholder="${escapeHtml(tr('prof_support_placeholder', 'مثال: مركز رعاية التوحد بالرياض', 'e.g. Riyadh Autism Care Network'))}" />
+            </div>
+
+            <div class="form-group">
+              <label for="prof-bio">${escapeHtml(tr('prof_bio', 'نبذة وملاحظات الرعاية', 'Short Bio / Care Notes'))}</label>
+              <textarea id="prof-bio" rows="3" placeholder="${escapeHtml(tr('prof_bio_placeholder', 'شارك أهداف الرعاية أو الأسلوب المفضل للتواصل...', 'Share brief notes on care goals or communication preferences...'))}">${escapeHtml(meta.bio || '')}</textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="btn-cancel-edit">${escapeHtml(t('cancel'))}</button>
+              <button type="submit" class="btn btn-primary" id="btn-save-profile">💾 ${escapeHtml(tr('prof_save_btn', 'حفظ التغييرات', 'Save Changes'))}</button>
+            </div>
+          </form>
+        `
+            : `
+          <div class="profile-grid">
+            <div class="profile-card">
+              <h3>${escapeHtml(tr('prof_contact_title', 'معلومات التواصل والحساب', 'Contact & Account Details'))}</h3>
+              <div class="detail-row">
+                <span class="detail-label">${escapeHtml(tr('prof_full_name', 'الاسم الكامل', 'Full Name'))}</span>
+                <span class="detail-value">${escapeHtml(fullName)}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">${escapeHtml(tr('prof_email', 'البريد الإلكتروني', 'Email Address'))}</span>
+                <span class="detail-value" dir="ltr">${escapeHtml(currentUser.email || notSet)}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">${escapeHtml(tr('prof_phone', 'رقم الهاتف', 'Phone Number'))}</span>
+                <span class="detail-value" dir="ltr">${escapeHtml(currentUser.phone_number || notSet)}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">${escapeHtml(tr('prof_role', 'الدور في المنصة', 'Platform Role'))}</span>
+                <span class="detail-value">${escapeHtml(roleLabel)}</span>
+              </div>
+            </div>
+
+            <div class="profile-card">
+              <h3>${escapeHtml(tr('prof_care_prefs_title', 'ملف الرعاية والتفضيلات', 'Caregiver Profile & Preferences'))}</h3>
+              <div class="detail-row">
+                <span class="detail-label">${escapeHtml(tr('prof_pref_lang', 'اللغة المفضلة', 'Preferred Language'))}</span>
+                <span class="detail-value">${escapeHtml(langLabel)}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">${escapeHtml(tr('prof_support_group', 'مجموعة الدعم / المركز', 'Support Group / Center'))}</span>
+                <span class="detail-value">${escapeHtml(meta.support_group || notSet)}</span>
+              </div>
+              <div class="detail-row detail-bio">
+                <span class="detail-label">${escapeHtml(tr('prof_bio', 'نبذة وملاحظات الرعاية', 'Short Bio / Care Notes'))}</span>
+                <p class="detail-value-text">${escapeHtml(meta.bio || tr('prof_no_bio', 'لا توجد نبذة مضافة بعد.', 'No bio provided yet.'))}</p>
+              </div>
+            </div>
+          </div>
+        `
+        }
       </div>
     `;
 
     attachListeners();
-  }
+  };
 
-  function renderViewMode() {
-    const meta = user.profile_metadata || {};
-    return `
-      <div class="profile-fields-grid">
-        <div class="profile-field-box">
-          <div class="profile-field-title">Full Name</div>
-          <div class="profile-field-content">${user.name || `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'Not specified'}</div>
-        </div>
-
-        <div class="profile-field-box">
-          <div class="profile-field-title">Email Address</div>
-          <div class="profile-field-content">${user.email}</div>
-        </div>
-
-        <div class="profile-field-box">
-          <div class="profile-field-title">Phone Number</div>
-          <div class="profile-field-content">${user.phone_number || 'Not provided'}</div>
-        </div>
-
-        <div class="profile-field-box">
-          <div class="profile-field-title">Account Role (Protected)</div>
-          <div class="profile-field-content" style="color: var(--color-primary);">
-            🔒 ${user.role_display || user.role}
-          </div>
-        </div>
-
-        <div class="profile-field-box">
-          <div class="profile-field-title">User ID (Protected)</div>
-          <div class="profile-field-content" style="color: #64748b;">
-            🔒 #${user.id}
-          </div>
-        </div>
-
-        <div class="profile-field-box">
-          <div class="profile-field-title">Preferred Language</div>
-          <div class="profile-field-content">
-            ${meta.preferred_language === 'ar' ? 'العربية (Arabic)' : 'English'}
-          </div>
-        </div>
-      </div>
-
-      ${meta.support_group || meta.bio ? `
-        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; margin-bottom: 1.5rem;">
-          <div class="profile-field-title">Parent Support Group / Notes</div>
-          <div style="font-size: 0.92rem; color: #334155; margin-top: 4px;">
-            ${meta.support_group || meta.bio}
-          </div>
-        </div>
-      ` : ''}
-
-      <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 12px 16px; font-size: 0.85rem; color: #166534; display: flex; align-items: center; gap: 8px;">
-        <span>🛡️</span>
-        <span>Security policy: System authorization roles, user identifiers, and authentication credentials are strictly protected against modification.</span>
-      </div>
-    `;
-  }
-
-  function renderEditMode() {
-    const meta = user.profile_metadata || {};
-    return `
-      <form id="profile-edit-form">
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
-          <div class="form-group">
-            <label for="edit-full-name" class="form-label">Full Name <span class="required">*</span></label>
-            <input
-              type="text"
-              id="edit-full-name"
-              name="name"
-              class="form-input"
-              value="${user.name || `${user.first_name || ''} ${user.last_name || ''}`.trim()}"
-              placeholder="e.g. Sarah Al-Mansoor"
-              required
-            >
-            <div id="err-full-name" class="form-error"></div>
-          </div>
-
-          <div class="form-group">
-            <label for="edit-email" class="form-label">Email Address <span class="required">*</span></label>
-            <input
-              type="email"
-              id="edit-email"
-              name="email"
-              class="form-input"
-              value="${user.email}"
-              placeholder="e.g. sarah@example.com"
-              required
-            >
-            <div id="err-email" class="form-error"></div>
-          </div>
-
-          <div class="form-group">
-            <label for="edit-phone" class="form-label">Phone Number (Optional)</label>
-            <input
-              type="tel"
-              id="edit-phone"
-              name="phone_number"
-              class="form-input"
-              value="${user.phone_number || ''}"
-              placeholder="e.g. +966 50 123 4567"
-            >
-            <div id="err-phone" class="form-error"></div>
-          </div>
-
-          <div class="form-group">
-            <label for="edit-lang" class="form-label">Preferred Communication Language</label>
-            <select id="edit-lang" name="preferred_language" class="form-select">
-              <option value="en" ${meta.preferred_language !== 'ar' ? 'selected' : ''}>English</option>
-              <option value="ar" ${meta.preferred_language === 'ar' ? 'selected' : ''}>العربية (Arabic)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-group" style="margin-bottom: 1.5rem;">
-          <label for="edit-bio" class="form-label">Support Group / Parenting Bio (Optional)</label>
-          <textarea
-            id="edit-bio"
-            name="bio"
-            class="form-input"
-            rows="3"
-            placeholder="e.g. Member of Riyadh ASD Family Circle, focused on sensory integration therapy."
-          >${meta.support_group || meta.bio || ''}</textarea>
-        </div>
-
-        <div style="background-color: #f1f5f9; border-radius: 10px; padding: 10px 14px; font-size: 0.8rem; color: #475569; margin-bottom: 1.5rem;">
-          🔒 <strong>Note:</strong> Your User ID (<code>#${user.id}</code>) and System Role (<code>${user.role}</code>) cannot be modified.
-        </div>
-
-        <div style="display: flex; gap: 10px; justify-content: flex-end;">
-          <button type="button" id="btn-cancel-edit-form" class="btn btn-outline">
-            Cancel
-          </button>
-          <button type="submit" id="btn-save-profile" class="btn btn-primary">
-            Save Profile Changes
-          </button>
-        </div>
-      </form>
-    `;
-  }
-
-  function attachListeners() {
-    const toggleBtn = container.querySelector('#btn-toggle-edit-profile');
-    if (toggleBtn) {
-      toggleBtn.addEventListener('click', () => {
+  const attachListeners = () => {
+    const editBtn = container.querySelector('#btn-edit-profile');
+    if (editBtn) {
+      editBtn.addEventListener('click', () => {
         isEditing = true;
         render();
       });
     }
 
-    const cancelBtn = container.querySelector('#btn-cancel-edit-profile') || container.querySelector('#btn-cancel-edit-form');
+    const cancelBtn = container.querySelector('#btn-cancel-edit');
     if (cancelBtn) {
       cancelBtn.addEventListener('click', () => {
         isEditing = false;
@@ -213,87 +176,54 @@ export function renderProfileComponent(container, { user, onProfileUpdated }) {
     if (form) {
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const alertBox = container.querySelector('#profile-alert-box');
-        const submitBtn = container.querySelector('#btn-save-profile');
-        alertBox.innerHTML = '';
+        const saveBtn = container.querySelector('#btn-save-profile');
+        const alertArea = container.querySelector('#profile-alert-area');
 
-        const name = container.querySelector('#edit-full-name').value.trim();
-        const email = container.querySelector('#edit-email').value.trim();
-        const phoneNumber = container.querySelector('#edit-phone').value.trim();
-        const lang = container.querySelector('#edit-lang').value;
-        const bio = container.querySelector('#edit-bio').value.trim();
-
-        // Validation
-        if (!name || name.length < 2) {
-          alertBox.innerHTML = `<div class="alert alert-danger">Full name must be at least 2 characters long.</div>`;
+        const nameInput = container.querySelector('#prof-name').value.trim();
+        const emailInput = container.querySelector('#prof-email').value.trim();
+        if (!nameInput || !emailInput) {
+          alertArea.innerHTML = `<div class="alert alert-error">${escapeHtml(tr('prof_err_required', 'الاسم والبريد الإلكتروني مطلوبان.', 'Name and email are required.'))}</div>`;
           return;
         }
 
-        if (!email || !email.includes('@')) {
-          alertBox.innerHTML = `<div class="alert alert-danger">Please provide a valid email address.</div>`;
-          return;
-        }
+        const origText = saveBtn.innerHTML;
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = `<span class="spinner-inline" aria-hidden="true"></span> ${escapeHtml(tr('saving', 'جارٍ الحفظ...', 'Saving...'))}`;
 
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Saving changes...';
+        const nextLang = container.querySelector('#prof-lang').value;
+        const payload = {
+          name: nameInput,
+          email: emailInput,
+          phone_number: container.querySelector('#prof-phone').value.trim(),
+          profile_metadata: {
+            preferred_language: nextLang,
+            support_group: container.querySelector('#prof-support').value.trim(),
+            bio: container.querySelector('#prof-bio').value.trim(),
+          },
+        };
 
-        try {
-          const payload = {
-            name,
-            email,
-            phone_number: phoneNumber,
-            profile_metadata: {
-              preferred_language: lang,
-              support_group: bio,
-              bio: bio,
-            }
-          };
+        const res = await api.updateProfile(payload);
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = origText;
 
-          const res = await api.updateProfile(payload);
-          if (res.success) {
-            user = res.data?.user || res.data || user;
-            isEditing = false;
-            render();
-
-            const newAlertBox = container.querySelector('#profile-alert-box');
-            if (newAlertBox) {
-              newAlertBox.innerHTML = `
-                <div class="alert alert-success" style="margin-bottom: 1.5rem;">
-                  Profile updated successfully!
-                </div>
-              `;
-            }
-
-            if (onProfileUpdated) {
-              onProfileUpdated(user);
-            }
+        if (res.success) {
+          currentUser = res.data?.user || res.data || { ...currentUser, ...payload };
+          isEditing = false;
+          if (onProfileUpdated) {
+            onProfileUpdated(currentUser);
           }
-        } catch (err) {
-          let errorMsg = err.message || 'Failed to update profile.';
-          if (err.details && typeof err.details === 'object') {
-            const list = Object.entries(err.details)
-              .map(([k, v]) => `<li><strong>${k}:</strong> ${Array.isArray(v) ? v.join(', ') : v}</li>`)
-              .join('');
-            errorMsg = `<ul style="margin: 0; padding-left: 1rem;">${list}</ul>`;
+          if (nextLang && nextLang !== i18n.getLang()) {
+            i18n.setLang(nextLang);
           }
-          alertBox.innerHTML = `<div class="alert alert-danger" style="margin-bottom: 1.5rem;">${errorMsg}</div>`;
-        } finally {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Save Profile Changes';
+          showToast(tr('prof_updated_ok', 'تم تحديث الملف الشخصي بنجاح.', 'Profile updated successfully!'), 'success');
+          render();
+        } else {
+          const msg = res.error?.message || tr('prof_updated_err', 'تعذر تحديث الملف الشخصي.', 'Failed to update profile.');
+          alertArea.innerHTML = `<div class="alert alert-error"><strong>${escapeHtml(t('error'))}:</strong> ${escapeHtml(msg)}</div>`;
         }
       });
     }
-  }
+  };
 
   render();
-}
-
-function formatDate(dateStr) {
-  if (!dateStr) return 'Recently';
-  try {
-    const d = new Date(dateStr);
-    return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
-  } catch {
-    return dateStr;
-  }
 }

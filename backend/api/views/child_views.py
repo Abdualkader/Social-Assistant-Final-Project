@@ -30,6 +30,11 @@ def child_list_create_view(request):
         )
 
     elif request.method == 'POST':
+        from rest_framework.exceptions import PermissionDenied
+        from core.models import User
+        if request.user.role == User.Role.SPECIALIST:
+            raise PermissionDenied("Specialists and teachers cannot create child profiles.")
+
         serializer = ChildCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         child = ChildService.create_child(serializer.validated_data, request.user)

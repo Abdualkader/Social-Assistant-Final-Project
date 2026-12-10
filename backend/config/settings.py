@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+FRONTEND_DIR = BASE_DIR.parent / 'frontend'
 
 # Load environment variables from backend/.env or root .env
 load_dotenv(BASE_DIR / '.env')
@@ -84,66 +85,28 @@ ASGI_APPLICATION = 'config.asgi.application'
 AUTH_USER_MODEL = 'core.User'
 
 # Database Configuration
-# Default: XAMPP MySQL (MariaDB / MySQL on localhost:3306)
-DB_ENGINE = os.getenv('DB_ENGINE')
-DATABASE_URL = os.getenv('DATABASE_URL')
+# Dedicated to MySQL (XAMPP MariaDB / MySQL on 127.0.0.1:3306)
+DB_ENGINE = os.getenv('DB_ENGINE', 'django.db.backends.mysql')
+DB_NAME = os.getenv('DB_NAME', 'social_assistant_db')
+DB_USER = os.getenv('DB_USER', 'root')
+DB_PASSWORD = os.getenv('DB_PASSWORD', '')
+DB_HOST = os.getenv('DB_HOST', '127.0.0.1')
+DB_PORT = str(os.getenv('DB_PORT', '3306'))
 
-if DB_ENGINE:
-    DATABASES = {
-        'default': {
-            'ENGINE': DB_ENGINE,
-            'NAME': os.getenv('DB_NAME', 'social_assistant_db'),
-            'USER': os.getenv('DB_USER', 'root'),
-            'PASSWORD': os.getenv('DB_PASSWORD', ''),
-            'HOST': os.getenv('DB_HOST', '127.0.0.1'),
-            'PORT': str(os.getenv('DB_PORT', '3306')),
-            'OPTIONS': {
-                'charset': 'utf8mb4',
-                'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
-            } if 'mysql' in DB_ENGINE else {}
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': DB_NAME,
+        'USER': DB_USER,
+        'PASSWORD': DB_PASSWORD,
+        'HOST': DB_HOST,
+        'PORT': DB_PORT,
+        'OPTIONS': {
+            'charset': 'utf8mb4',
+            'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
         }
     }
-elif DATABASE_URL and DATABASE_URL.startswith('sqlite:///'):
-    sqlite_path = DATABASE_URL.replace('sqlite:///', '')
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': Path(sqlite_path) if sqlite_path.startswith('/') or ':' in sqlite_path else BASE_DIR / sqlite_path,
-        }
-    }
-elif DATABASE_URL and DATABASE_URL.startswith('mysql://'):
-    import urllib.parse
-    url = urllib.parse.urlparse(DATABASE_URL)
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.mysql',
-            'NAME': url.path.lstrip('/') or os.getenv('DB_NAME', 'social_assistant_db'),
-            'USER': url.username or os.getenv('DB_USER', 'root'),
-            'PASSWORD': url.password or os.getenv('DB_PASSWORD', ''),
-            'HOST': url.hostname or os.getenv('DB_HOST', '127.0.0.1'),
-            'PORT': str(url.port or os.getenv('DB_PORT', '3306')),
-            'OPTIONS': {
-                'charset': 'utf8mb4',
-                'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
-            }
-        }
-    }
-else:
-    # Default: XAMPP MySQL (root, no password, 127.0.0.1:3306)
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.mysql',
-            'NAME': os.getenv('DB_NAME', 'social_assistant_db'),
-            'USER': os.getenv('DB_USER', 'root'),
-            'PASSWORD': os.getenv('DB_PASSWORD', ''),
-            'HOST': os.getenv('DB_HOST', '127.0.0.1'),
-            'PORT': str(os.getenv('DB_PORT', '3306')),
-            'OPTIONS': {
-                'charset': 'utf8mb4',
-                'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
-            }
-        }
-    }
+}
 
 
 
@@ -170,7 +133,7 @@ USE_I18N = True
 USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Default primary key field type
@@ -195,7 +158,18 @@ REST_FRAMEWORK = {
 # JWT Token Expiration (Configured via environment variable)
 JWT_EXPIRATION_HOURS = int(os.getenv('JWT_EXPIRATION_HOURS', '24'))
 
-# CORS Configuration
+# External AI API Configuration (Week 9: AI Assistant & Generative AI Integration via OpenRouter Free Models)
+AI_API_KEY = os.getenv('AI_API_KEY', '').strip()
+AI_MODEL_NAME = os.getenv('AI_MODEL_NAME', 'openrouter/free').strip()
+AI_API_PROVIDER = os.getenv('AI_API_PROVIDER', 'openrouter').strip().lower()
+
+# Mandatory Medical & Educational Disclaimer Policy
+AI_MEDICAL_DISCLAIMER = (
+    "Disclaimer: This advice is for informational and educational support only and is "
+    "not a substitute for professional medical, behavioral, or psychological diagnosis or treatment."
+)
+
+# CORS & CSRF Configuration (Supports local dev and hosted PythonAnywhere origins)
 if DEBUG:
     CORS_ALLOW_ALL_ORIGINS = True
 else:
@@ -203,3 +177,15 @@ else:
     CORS_ALLOWED_ORIGINS = [origin.strip() for origin in raw_origins.split(',') if origin.strip()]
 
 CORS_ALLOW_CREDENTIALS = True
+
+_raw_csrf_origins = os.getenv('CSRF_TRUSTED_ORIGINS', '')
+CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in _raw_csrf_origins.split(',') if origin.strip()]
+for _host in ALLOWED_HOSTS:
+    if _host and _host not in ('*', '0.0.0.0', '127.0.0.1', 'localhost') and not _host.startswith('.'):
+        CSRF_TRUSTED_ORIGINS.append(f'https://{_host}')
+        CSRF_TRUSTED_ORIGINS.append(f'http://{_host}')
+
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True

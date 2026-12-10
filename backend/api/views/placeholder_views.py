@@ -35,10 +35,14 @@ def api_v1_index(request):
                 "activities": "/api/v1/activities/",
                 "activity_logs": "/api/v1/activity-logs/",
                 "behavior_logs": "/api/v1/behavior-logs/",
+                "ai_assistant": "/api/v1/ai/chat/",
+                "ai_history": "/api/v1/ai/history/",
+                "analytics": "/api/v1/children/{id}/analytics/",
+                "analytics_summary": "/api/v1/analytics/summary/",
+                "reports": "/api/v1/reports/",
+                "child_reports": "/api/v1/children/{id}/reports/",
                 "users_foundation": "/api/v1/users/",
-                "ai_foundation": "/api/v1/ai/",
-                "reports_foundation": "/api/v1/reports/",
-                "community_foundation": "/api/v1/community/",
+                "community_foundation": "/api/community/",
             }
         },
         message="Social Assistant API v1 root catalog."

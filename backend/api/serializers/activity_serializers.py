@@ -12,6 +12,9 @@ class ActivitySerializer(serializers.ModelSerializer):
     """
     category_display = serializers.CharField(source='get_category_display', read_only=True)
     difficulty_display = serializers.CharField(source='get_difficulty_display', read_only=True)
+    category_ar = serializers.SerializerMethodField()
+    difficulty_ar = serializers.SerializerMethodField()
+    icon = serializers.SerializerMethodField()
 
     class Meta:
         model = Activity
@@ -20,14 +23,30 @@ class ActivitySerializer(serializers.ModelSerializer):
             'title',
             'category',
             'category_display',
+            'category_ar',
             'difficulty',
             'difficulty_display',
+            'difficulty_ar',
+            'icon',
             'description',
             'learning_objectives',
             'created_at',
             'updated_at',
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
+
+    def get_category_ar(self, obj):
+        from api.services.activity_service import ActivityService
+        return ActivityService.CATEGORY_TRANSLATIONS.get(obj.category, {}).get('ar', obj.get_category_display())
+
+    def get_difficulty_ar(self, obj):
+        from api.services.activity_service import ActivityService
+        return ActivityService.DIFFICULTY_TRANSLATIONS.get(obj.difficulty, {}).get('ar', obj.get_difficulty_display())
+
+    def get_icon(self, obj):
+        from api.services.activity_service import ActivityService
+        return ActivityService.CATEGORY_TRANSLATIONS.get(obj.category, {}).get('icon', '🧩')
+
 
     def validate_title(self, value):
         trimmed = value.strip()

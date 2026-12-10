@@ -1,32 +1,8 @@
--- ==============================================================================
--- Social Assistant Platform (منصة المساعد الاجتماعي لأطفال التوحد)
--- Database: social_assistant_db
--- Target: MySQL 8.0+ / MariaDB 10.4+ (XAMPP / phpMyAdmin / Standalone)
--- Character Set: utf8mb4 | Collation: utf8mb4_unicode_ci
--- ==============================================================================
--- 
--- INSTRUCTIONS (طريقة الاستخدام):
--- 1. Open phpMyAdmin (e.g. http://localhost/phpmyadmin) or MySQL Workbench.
--- 2. Click on the "SQL" tab.
--- 3. Copy and paste the entire content of this script.
--- 4. Click "Go" (انطلق) or Execute.
--- 
--- The script automatically checks if `social_assistant_db` exists:
---   - If it doesn't exist, it creates it with utf8mb4 encoding.
---   - It selects the database, creates all 3NF normalized tables, and inserts
---     all initial seed data (users, children, activities, and permissions).
+-- MariaDB dump 10.19  Distrib 10.4.32-MariaDB, for Win64 (AMD64)
 --
--- DEFAULT TEST ACCOUNTS (حسابات الاختبار الافتراضية):
--- 1. Administrator (مدير النظام):
---    Email:    admin@socialassistant.org
---    Password: AdminPassword123!
--- 2. Parent (ولي الأمر):
---    Email:    sarah.parent@example.com
---    Password: ParentPassword123!
--- 3. Specialist (الأخصائي):
---    Email:    dr.khalid@example.com
---    Password: SpecialistPassword123!
--- ==============================================================================
+-- Host: localhost    Database: social_assistant_db
+-- ------------------------------------------------------
+-- Server version	10.4.32-MariaDB
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -39,12 +15,11 @@
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
--- ------------------------------------------------------------------------------
--- 1. Database Creation & Context Switch
--- ------------------------------------------------------------------------------
-CREATE DATABASE IF NOT EXISTS `social_assistant_db` 
-  CHARACTER SET utf8mb4 
-  COLLATE utf8mb4_unicode_ci;
+--
+-- Current Database: `social_assistant_db`
+--
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `social_assistant_db` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci */;
 
 USE `social_assistant_db`;
 
@@ -115,7 +90,7 @@ CREATE TABLE `auth_permission` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `auth_permission_content_type_id_codename_01ab375a_uniq` (`content_type_id`,`codename`),
   CONSTRAINT `auth_permission_content_type_id_2f476e4b_fk_django_co` FOREIGN KEY (`content_type_id`) REFERENCES `django_content_type` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=61 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=65 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -124,7 +99,7 @@ CREATE TABLE `auth_permission` (
 
 LOCK TABLES `auth_permission` WRITE;
 /*!40000 ALTER TABLE `auth_permission` DISABLE KEYS */;
-INSERT INTO `auth_permission` VALUES (1,'Can add log entry',1,'add_logentry'),(2,'Can change log entry',1,'change_logentry'),(3,'Can delete log entry',1,'delete_logentry'),(4,'Can view log entry',1,'view_logentry'),(5,'Can add permission',2,'add_permission'),(6,'Can change permission',2,'change_permission'),(7,'Can delete permission',2,'delete_permission'),(8,'Can view permission',2,'view_permission'),(9,'Can add group',3,'add_group'),(10,'Can change group',3,'change_group'),(11,'Can delete group',3,'delete_group'),(12,'Can view group',3,'view_group'),(13,'Can add content type',4,'add_contenttype'),(14,'Can change content type',4,'change_contenttype'),(15,'Can delete content type',4,'delete_contenttype'),(16,'Can view content type',4,'view_contenttype'),(17,'Can add session',5,'add_session'),(18,'Can change session',5,'change_session'),(19,'Can delete session',5,'delete_session'),(20,'Can view session',5,'view_session'),(21,'Can add Activity',6,'add_activity'),(22,'Can change Activity',6,'change_activity'),(23,'Can delete Activity',6,'delete_activity'),(24,'Can view Activity',6,'view_activity'),(25,'Can add User',7,'add_user'),(26,'Can change User',7,'change_user'),(27,'Can delete User',7,'delete_user'),(28,'Can view User',7,'view_user'),(29,'Can add Child',8,'add_child'),(30,'Can change Child',8,'change_child'),(31,'Can delete Child',8,'delete_child'),(32,'Can view Child',8,'view_child'),(33,'Can add Behavior Log',9,'add_behaviorlog'),(34,'Can change Behavior Log',9,'change_behaviorlog'),(35,'Can delete Behavior Log',9,'delete_behaviorlog'),(36,'Can view Behavior Log',9,'view_behaviorlog'),(37,'Can add AI Interaction',10,'add_aiinteraction'),(38,'Can change AI Interaction',10,'change_aiinteraction'),(39,'Can delete AI Interaction',10,'delete_aiinteraction'),(40,'Can view AI Interaction',10,'view_aiinteraction'),(41,'Can add Activity Log',11,'add_activitylog'),(42,'Can change Activity Log',11,'change_activitylog'),(43,'Can delete Activity Log',11,'delete_activitylog'),(44,'Can view Activity Log',11,'view_activitylog'),(45,'Can add Community Post',12,'add_communitypost'),(46,'Can change Community Post',12,'change_communitypost'),(47,'Can delete Community Post',12,'delete_communitypost'),(48,'Can view Community Post',12,'view_communitypost'),(49,'Can add Community Comment',13,'add_communitycomment'),(50,'Can change Community Comment',13,'change_communitycomment'),(51,'Can delete Community Comment',13,'delete_communitycomment'),(52,'Can view Community Comment',13,'view_communitycomment'),(53,'Can add Progress Report',14,'add_report'),(54,'Can change Progress Report',14,'change_report'),(55,'Can delete Progress Report',14,'delete_report'),(56,'Can view Progress Report',14,'view_report'),(57,'Can add Specialist Assignment',15,'add_specialistchildassignment'),(58,'Can change Specialist Assignment',15,'change_specialistchildassignment'),(59,'Can delete Specialist Assignment',15,'delete_specialistchildassignment'),(60,'Can view Specialist Assignment',15,'view_specialistchildassignment');
+INSERT INTO `auth_permission` VALUES (1,'Can add log entry',1,'add_logentry'),(2,'Can change log entry',1,'change_logentry'),(3,'Can delete log entry',1,'delete_logentry'),(4,'Can view log entry',1,'view_logentry'),(5,'Can add permission',2,'add_permission'),(6,'Can change permission',2,'change_permission'),(7,'Can delete permission',2,'delete_permission'),(8,'Can view permission',2,'view_permission'),(9,'Can add group',3,'add_group'),(10,'Can change group',3,'change_group'),(11,'Can delete group',3,'delete_group'),(12,'Can view group',3,'view_group'),(13,'Can add content type',4,'add_contenttype'),(14,'Can change content type',4,'change_contenttype'),(15,'Can delete content type',4,'delete_contenttype'),(16,'Can view content type',4,'view_contenttype'),(17,'Can add session',5,'add_session'),(18,'Can change session',5,'change_session'),(19,'Can delete session',5,'delete_session'),(20,'Can view session',5,'view_session'),(21,'Can add Activity',6,'add_activity'),(22,'Can change Activity',6,'change_activity'),(23,'Can delete Activity',6,'delete_activity'),(24,'Can view Activity',6,'view_activity'),(25,'Can add User',7,'add_user'),(26,'Can change User',7,'change_user'),(27,'Can delete User',7,'delete_user'),(28,'Can view User',7,'view_user'),(29,'Can add Child',8,'add_child'),(30,'Can change Child',8,'change_child'),(31,'Can delete Child',8,'delete_child'),(32,'Can view Child',8,'view_child'),(33,'Can add Behavior Log',9,'add_behaviorlog'),(34,'Can change Behavior Log',9,'change_behaviorlog'),(35,'Can delete Behavior Log',9,'delete_behaviorlog'),(36,'Can view Behavior Log',9,'view_behaviorlog'),(37,'Can add AI Interaction',10,'add_aiinteraction'),(38,'Can change AI Interaction',10,'change_aiinteraction'),(39,'Can delete AI Interaction',10,'delete_aiinteraction'),(40,'Can view AI Interaction',10,'view_aiinteraction'),(41,'Can add Activity Log',11,'add_activitylog'),(42,'Can change Activity Log',11,'change_activitylog'),(43,'Can delete Activity Log',11,'delete_activitylog'),(44,'Can view Activity Log',11,'view_activitylog'),(45,'Can add Community Post',12,'add_communitypost'),(46,'Can change Community Post',12,'change_communitypost'),(47,'Can delete Community Post',12,'delete_communitypost'),(48,'Can view Community Post',12,'view_communitypost'),(49,'Can add Community Comment',13,'add_communitycomment'),(50,'Can change Community Comment',13,'change_communitycomment'),(51,'Can delete Community Comment',13,'delete_communitycomment'),(52,'Can view Community Comment',13,'view_communitycomment'),(53,'Can add Progress Report',14,'add_report'),(54,'Can change Progress Report',14,'change_report'),(55,'Can delete Progress Report',14,'delete_report'),(56,'Can view Progress Report',14,'view_report'),(57,'Can add Specialist Assignment',15,'add_specialistchildassignment'),(58,'Can change Specialist Assignment',15,'change_specialistchildassignment'),(59,'Can delete Specialist Assignment',15,'delete_specialistchildassignment'),(60,'Can view Specialist Assignment',15,'view_specialistchildassignment'),(61,'Can add Login Log',16,'add_loginlog'),(62,'Can change Login Log',16,'change_loginlog'),(63,'Can delete Login Log',16,'delete_loginlog'),(64,'Can view Login Log',16,'view_loginlog');
 /*!40000 ALTER TABLE `auth_permission` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -146,7 +121,7 @@ CREATE TABLE `core_activity` (
   `updated_at` datetime(6) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `core_activity_category_9f146b59` (`category`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -155,7 +130,7 @@ CREATE TABLE `core_activity` (
 
 LOCK TABLES `core_activity` WRITE;
 /*!40000 ALTER TABLE `core_activity` DISABLE KEYS */;
-INSERT INTO `core_activity` VALUES (1,'Sensory Calming Corner with Deep Pressure','SENSORY','Guide child to a designated calming quiet corner with dim lighting, weighted lap pad, and visual sensory liquid timer for 10-15 minutes.','EASY','Emotional self-regulation, body awareness, reducing sensory overload triggers.','2026-10-06 20:23:23.043360','2026-10-06 20:23:23.043387'),(2,'Visual Turn-Taking Card Matching Game','SOCIAL','Play a simple matching card game with 4 pairs using an overt \"My Turn / Your Turn\" visual cue paddle.','MEDIUM','Reciprocal turn-taking, sustained joint attention, peer social tolerance.','2026-10-06 20:23:23.046644','2026-10-06 20:23:23.046671'),(3,'PECS / Visual Symbol Request Routine','COMMUNICATION','Encourage child to select a picture exchange communication card (e.g. snack, bubble toy) and hand it to parent to communicate intent.','EASY','Functional spontaneous communication, intentional signaling, lowering frustration.','2026-10-06 20:23:23.051368','2026-10-06 20:23:23.051395'),(4,'Fine Motor Button & Bead Threading','MOTOR','Thread 8 large wooden colored beads onto a firm lace while counting each bead aloud.','MEDIUM','Bilateral hand-eye coordination, fine pincer grasp, focused visual persistence.','2026-10-06 20:23:23.053120','2026-10-06 20:23:23.053144'),(5,'Visual Routine: Step-by-Step Handwashing','DAILY_LIVING','Follow a 4-step picture strip placed over the sink: (1) Turn water on, (2) Soap & scrub palms, (3) Rinse, (4) Towel dry.','EASY','Daily living independence, sequencing ability, lowering anxiety around water transitions.','2026-10-06 20:23:23.055595','2026-10-06 20:23:23.055617');
+INSERT INTO `core_activity` VALUES (9,'ركن التهدئة الحسي واستخدام وسادة الضغط العميق (Sensory Calming Corner)','SENSORY','توجيه الطفل إلى ركن هادئ مع إضاءة خافتة مريحة، ووضع وسادة الضغط العميق على الساقين مع متابعة مؤقت الساعة الرملية الحسية لمدة 10-15 دقيقة والتنفس الهادئ المنظم.','EASY','التنظيم الذاتي الانفعالي، خفض معدل التوتر والهدوء التام عند التعرض لمحفزات حسية مفاجئة.','2026-10-18 21:32:49.518937','2026-10-18 21:32:49.518963'),(10,'استكشاف الرغوة الحسية والماء الدافئ (Textured Foam & Water Exploration)','SENSORY','تحضير ثلاثة أحواض ضحلة تحتوي على ماء دافئ، رغوة صابونية غير معطرة، وحصى ملساء. تشجيع الطفل على لمس الملامس بأطراف الأصابع ثم باستخدام ملاعق بلاستيكية.','MEDIUM','زيادة تقبل الملامس المتنوعة، تقليل التحسس اللمسي الدفاعي، والتآزر البصري الحركي.','2026-10-18 21:32:49.519819','2026-10-18 21:32:49.519842'),(11,'روتين بطاقات الاختيار البصرية (Visual Choice Cards - PECS)','COMMUNICATION','عرض بطاقتين مصورتين واضحتين على لوح فيلكرو (مثلاً: تفاحة vs ماء). تدريب الطفل على الإشارة باليد أو إعطاء البطاقة المرغوبة للأب للحصول على الشيء فوراً.','EASY','بناء القصدية في التواصل، التعبير عن الرغبات والاحتياجات الأساسية، والحد من نوبات الغضب الناتجة عن صعوبة التعبير.','2026-10-18 21:32:49.519861','2026-10-18 21:32:49.519871'),(12,'تركيب طلب ثنائي الكلمات (Two-Word Request Builder)','COMMUNICATION','دمج بطاقة فعل (أريد / Want) مع بطاقة اسم (عصير / كرة). تشجيع الطفل على نطق أو الإشارة إلى الكلمتين بتتابع سليم قبل تسليم المعزز.','MEDIUM','تطوير البنية اللغوية والتعبيرية، إطالة الجملة إلى كلمتين وظيفيتين، وتنمية التواصل الاجتماعي التبادلي.','2026-10-18 21:32:49.519889','2026-10-18 21:32:49.519898'),(13,'تدريب تحية اللقاء البسيطة (Practice Greeting Routine)','SOCIAL','الوقوف بجانب الباب واستخدام قصة اجتماعية مرئية توضح التلويح باليد والابتسام. ممارسة التلويح وقول \"مرحباً\" مع الأب أولاً ثم مع فرد آخر من الأسرة مع تعزيز إيجابي.','EASY','المبادرة بالتحية الاجتماعية البسيطة، التفاعل التبادلي عند الدخول والخروج، وتحفيز التواصل البصري اللحظي.','2026-10-18 21:32:49.519916','2026-10-18 21:32:49.519925'),(14,'دحرجة الكرة بالتبادل (Reciprocal Ball Rolling Play)','SOCIAL','الجلوس على الأرض متقابلين مع فتح الساقين. دحرجة كرة حسية ناعمة ذهاباً وإياباً مع قول \"دوري.. دورك\" والانتظار حتى يلتفت الطفل قبل الدحرجة.','MEDIUM','مفهوم تبادل الأدوار (Turn-Taking)، الانتباه المشترك (Joint Attention)، وتوقع استجابة الشريك في اللعب.','2026-10-18 21:32:49.519944','2026-10-18 21:32:49.519953'),(15,'لضم الخرز الخشبي الكبير (Large Bead Stringing)','MOTOR','توفير حبل سميك بطرف بلاستيكي صلب ومجموعة من الخرز الخشبي الملون ذي الثقوب الكبيرة. توجيه يد الطفل بالمسك الدقيق للخرزة وتمرير الخيط باليد الأخرى.','MEDIUM','تنمية المهارات الحركية الدقيقة، تقوية قبضة الكماشة (Pincer Grasp)، والتآزر بين كلتا اليدين.','2026-10-18 21:32:49.519970','2026-10-18 21:32:49.519980'),(16,'المشي على أحجار التوازن الإسفنجية (Balance Stepping Stones)','MOTOR','ترتيب 5 قباب توازن مانعة للانزلاق على السجاد بمسافة 30 سم. مسك يدي الطفل في البداية ثم تشجيعه على الانتقال خطوة بخطوة مع الثبات 3 ثوانٍ على كل حجر.','HARD','تطوير التوازن الحركي الكبير، التحفيز الدهليزي، والوعي المكاني بحدود الجسم.','2026-10-18 21:32:49.519997','2026-10-18 21:32:49.520006'),(17,'فرز الأشكال والألوان الأساسية (Color & Shape Sorting Bins)','COGNITIVE','وضع ثلاث سلال ملونة (أحمر، أزرق، أصفر). إعطاء الطفل مكعبات ملونة ليطابق كل مكعب في السلة المشابهة مع التسمية الشفهية لكل لون.','EASY','التمييز البصري، التصنيف المعرفي وفق معيار اللون، واستدامة التركيز والانتباه لمهمة منظمة.','2026-10-18 21:32:49.520024','2026-10-18 21:32:49.520032'),(18,'ترتيب بطاقات التسلسل الزمني اليومي (3-Step Daily Routine Sequencing)','COGNITIVE','عرض 3 بطاقات مصورة لروتين الصباح (1. الاستيقاظ، 2. غسل الوجه، 3. تناول الإفطار) بشكل غير مرتب، وتوجيه الطفل لترتيبها من اليمين إلى اليسار بالتتابع الصحيح.','HARD','التفكير المتسلسل، إدراك المفاهيم الزمنية (قبل/بعد)، وتهيئة الطفل ذهنياً للانتقال بين الأنشطة اليومية.','2026-10-18 21:32:49.520050','2026-10-18 21:32:49.520059'),(19,'خطوات غسل اليدين بالجدول البصري (Visual Handwashing Steps Chart)','DAILY_LIVING','متابعة بطاقة خطوات مصورة وملصقة بجانب المغسلة: 1. فتح الماء، 2. وضع الصابون، 3. فرك اليدين مع عد 10 ثوانٍ، 4. التجفيف بالمنشفة.','EASY','استقلالية العناية الذاتية والنظافة الشخصية، إتمام المهام اعتماداً على المؤشرات البصرية، وخفض الحساسية من ملمس الماء الجاري.','2026-10-18 21:32:49.520077','2026-10-18 21:32:49.520086'),(20,'تدريب إغلاق حذاء الفيلكرو ذاتياً (Shoe Velcro Fastening Practice)','DAILY_LIVING','استخدام حذاء رياضي مزود بأشرطة لاصقة عريضة. توجيه الطفل لسحب الشريط بإحكام والضغط عليه حتى يلتصق جيداً قبل الخروج.','MEDIUM','الاعتماد على النفس في ارتداء الملابس، تحسين التوافق العضلي البصري، والاستعداد للاستقلال المدرسي.','2026-10-18 21:32:49.520103','2026-10-18 21:32:49.520113');
 /*!40000 ALTER TABLE `core_activity` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -187,7 +162,7 @@ CREATE TABLE `core_activitylog` (
   CONSTRAINT `core_activitylog_activity_id_c75d0b2e_fk_core_activity_id` FOREIGN KEY (`activity_id`) REFERENCES `core_activity` (`id`),
   CONSTRAINT `core_activitylog_assigned_by_id_f16bd18f_fk_core_user_id` FOREIGN KEY (`assigned_by_id`) REFERENCES `core_user` (`id`),
   CONSTRAINT `core_activitylog_child_id_1d664081_fk_core_child_id` FOREIGN KEY (`child_id`) REFERENCES `core_child` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -196,7 +171,7 @@ CREATE TABLE `core_activitylog` (
 
 LOCK TABLES `core_activitylog` WRITE;
 /*!40000 ALTER TABLE `core_activitylog` DISABLE KEYS */;
-INSERT INTO `core_activitylog` VALUES (1,'COMPLETED',1,90,'Rayan sat calmly for 12 minutes with weighted lap pad. Heart rate and breathing visibly steady.','2026-10-06 20:23:23.058172','2026-10-06 14:23:23.056112',1,3,1),(2,'COMPLETED',1,85,'Independently handed the \"Apple Juice\" symbol card without physical prompting.','2026-10-06 20:23:23.060516','2026-10-06 18:23:23.056112',3,2,1),(3,'IN_PROGRESS',0,NULL,'Scheduled for evening sibling play session.','2026-10-06 20:23:23.063066',NULL,2,2,2);
+INSERT INTO `core_activitylog` VALUES (7,'COMPLETED',1,90,'جلس ريان بهدوء لمدة 12 دقيقة مع وسادة الضغط العميق. انتظم تنفسه وانخفض التوتر بنجاح.','2026-10-18 21:32:49.524259','2026-10-18 18:32:46.010634',9,17,6);
 /*!40000 ALTER TABLE `core_activitylog` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -222,7 +197,7 @@ CREATE TABLE `core_aiinteraction` (
   KEY `core_aiinteraction_timestamp_7c47fe96` (`timestamp`),
   CONSTRAINT `core_aiinteraction_child_id_e42a07ea_fk_core_child_id` FOREIGN KEY (`child_id`) REFERENCES `core_child` (`id`),
   CONSTRAINT `core_aiinteraction_parent_id_e95bc845_fk_core_user_id` FOREIGN KEY (`parent_id`) REFERENCES `core_user` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -231,7 +206,7 @@ CREATE TABLE `core_aiinteraction` (
 
 LOCK TABLES `core_aiinteraction` WRITE;
 /*!40000 ALTER TABLE `core_aiinteraction` DISABLE KEYS */;
-INSERT INTO `core_aiinteraction` VALUES (1,'My 7-year-old child covers his ears and panics during sudden appliance noise. What advance de-escalation routine can we build?','Children with sensory processing sensitivity often experience sharp physical discomfort from unexpected high-decibel motor vibrations.\n\nRecommended multi-step routine:\n1. Provide a visual 3-minute sand timer warning before starting loud appliances.\n2. Proactively place comfortable noise-reducing ear protection on the child.\n3. Invite the child to push the appliance power button alongside you to foster agency and control over the sound onset.\n\nDisclaimer: This guidance is for educational and supportive purposes only and does not replace professional clinical therapy.','{\"age\": 7, \"diagnosis\": \"Level 2 ASD\", \"primary_triggers\": \"High-frequency sudden kitchen appliance noises\"}','2026-10-06 20:23:23.077558',2,1);
+INSERT INTO `core_aiinteraction` VALUES (5,'طفلي ريان عمره 7 سنوات يغطي أذنيه ويصاب بنوبة هلع عند سماع صوت الأجهزة المنزلية، كيف نبني روتين مسبق للتهدئة؟','أهلاً بك أبا ريان. الأطفال ذوو الحساسية الحسية يشعرون بألم حقيقي من الاهتزازات المفاجئة.\n\nالروتين العلاجي المقترح:\n1. تفعيل مؤقت بصري (ساعة رملية أو شاشة ملونة) قبل 3 دقائق من تشغيل أي جهاز في المنزل.\n2. ارتداء سماعات حماية الأذن العازلة للصوت مسبقاً برضا الطفل.\n3. تشجيع ريان على الضغط على زر التشغيل بيده معك ليتحول الصوت المفاجئ إلى حدث تحت سيطرته.\n\nتنويه طبي مهم: هذه التوجيهات للدعم التربوي والإرشادي الأسري فقط وليست بديلاً عن التشخيص الطبي أو الخطة العلاجية للأخصائي.','{\"child_name\": \"\\u0631\\u064a\\u0627\\u0646\", \"age\": 7, \"diagnosis\": \"Level 2 ASD\", \"primary_triggers\": \"\\u0627\\u0644\\u0623\\u0635\\u0648\\u0627\\u062a \\u0627\\u0644\\u0645\\u0641\\u0627\\u062c\\u0626\\u0629 \\u0648\\u0639\\u0627\\u0644\\u064a\\u0629 \\u0627\\u0644\\u062a\\u0631\\u062f\\u062f \\u0644\\u0644\\u0623\\u062c\\u0647\\u0632\\u0629 \\u0627\\u0644\\u0645\\u0646\\u0632\\u0644\\u064a\\u0629\"}','2026-10-18 21:32:49.528203',16,6);
 /*!40000 ALTER TABLE `core_aiinteraction` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -259,7 +234,7 @@ CREATE TABLE `core_behaviorlog` (
   KEY `core_behavi_child_i_82ae16_idx` (`child_id`,`timestamp`),
   KEY `core_behaviorlog_timestamp_1a1d14e5` (`timestamp`),
   CONSTRAINT `core_behaviorlog_child_id_b02817f8_fk_core_child_id` FOREIGN KEY (`child_id`) REFERENCES `core_child` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -268,7 +243,7 @@ CREATE TABLE `core_behaviorlog` (
 
 LOCK TABLES `core_behaviorlog` WRITE;
 /*!40000 ALTER TABLE `core_behaviorlog` DISABLE KEYS */;
-INSERT INTO `core_behaviorlog` VALUES (1,'SENSORY_OVERLOAD','Covering ears and vocal distress','Rayan covered his ears and began crying when a food processor was turned on in the kitchen.','High-decibel, sudden kitchen appliance sound without prior countdown warning.',3,'Immediately fitted noise-canceling headphones and redirected to the quiet corner.','2026-10-05 18:23:23.056112','2026-10-06 20:23:23.066596',1),(2,'POSITIVE_ENGAGEMENT','Focused block sorting engagement','Rayan spent 20 minutes arranging colored wooden blocks in perfect descending height order.','Quiet room environment following afternoon snack.',1,'Gentle positive verbal acknowledgment without disrupting his focus.','2026-10-06 16:23:23.056112','2026-10-06 20:23:23.069405',1),(3,'TANTRUM','Protest during playground departure','Lina dropped to ground and cried when informed the park trip had concluded.','Sudden verbal transition without a 5-minute visual timer warning.',2,'Offered a visual choice board with two favorite car ride audio songs.','2026-10-04 20:23:23.056112','2026-10-06 20:23:23.074098',2);
+INSERT INTO `core_behaviorlog` VALUES (7,'SENSORY_OVERLOAD','تغطية الأذنين وبكاء عند تشغيل الخلاط في المطبخ','قام ريان بتغطية أذنيه والجلوس على الأرض عند تشغيل الخلاط دون تنبيه بصري مسبق.','صوت محرك عالي ومفاجئ لجهاز المطبخ دون مؤقت عد تنازلي تحذيري.',3,'تم استخدام سماعات عازلة للصوت فوراً ونقله إلى ركن التهدئة مع مؤقت 3 دقائق.','2026-10-17 19:32:46.010634','2026-10-18 21:32:49.526416',6);
 /*!40000 ALTER TABLE `core_behaviorlog` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -291,10 +266,11 @@ CREATE TABLE `core_child` (
   `parent_id` bigint(20) NOT NULL,
   `relationship` varchar(30) NOT NULL,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `core_child_parent_id_name_1dca0420_uniq` (`parent_id`,`name`),
   KEY `core_child_parent__e05faf_idx` (`parent_id`),
   KEY `core_child_parent__80c2a8_idx` (`parent_id`,`name`),
   CONSTRAINT `core_child_parent_id_182a588d_fk_core_user_id` FOREIGN KEY (`parent_id`) REFERENCES `core_user` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -303,7 +279,7 @@ CREATE TABLE `core_child` (
 
 LOCK TABLES `core_child` WRITE;
 /*!40000 ALTER TABLE `core_child` DISABLE KEYS */;
-INSERT INTO `core_child` VALUES (1,'Rayan','2019-04-12','LEVEL_2','Emerging verbal speech (2-3 word sentences), sensory processing sensitivity','Sensitive to sudden loud sounds (blenders, vacuum). Enjoys deep lap pressure, swinging, and soft blue nightlight.','2026-10-06 20:23:23.033721','2026-10-06 20:23:23.033751',2,'MOTHER'),(2,'Lina','2021-08-25','LEVEL_1','Conversational vocabulary; difficulty with social turn-taking and abrupt routine shifts','Tactile seeker (loves playdough, water play). Responsive to visual countdown timers.','2026-10-06 20:23:23.036342','2026-10-06 20:23:23.036364',2,'MOTHER');
+INSERT INTO `core_child` VALUES (6,'ريان أحمد المنصور','2019-04-12','LEVEL_2','نطق جزئي وتواصل عبر بطاقات الصور (PECS)، استجابة حسية عالية للأصوات المفاجئة','حساسية صوتية شديدة من الأجهزة الكهربائية المنزلية (الخلاط، المكنسة). يهدأ باستخدام وسادة الضغط العميق والمؤقت البصري.','2026-10-18 21:32:49.517189','2026-10-18 21:32:49.517211',16,'FATHER');
 /*!40000 ALTER TABLE `core_child` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -325,7 +301,7 @@ CREATE TABLE `core_communitycomment` (
   KEY `core_communitycomment_post_id_88078292_fk_core_communitypost_id` (`post_id`),
   CONSTRAINT `core_communitycomment_author_id_ce2e5f56_fk_core_user_id` FOREIGN KEY (`author_id`) REFERENCES `core_user` (`id`),
   CONSTRAINT `core_communitycomment_post_id_88078292_fk_core_communitypost_id` FOREIGN KEY (`post_id`) REFERENCES `core_communitypost` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -334,7 +310,7 @@ CREATE TABLE `core_communitycomment` (
 
 LOCK TABLES `core_communitycomment` WRITE;
 /*!40000 ALTER TABLE `core_communitycomment` DISABLE KEYS */;
-INSERT INTO `core_communitycomment` VALUES (1,'Wonderful strategy, Sarah! Empowering the child by letting them push the power button with your guidance also turns an unpredictable sensory threat into a predictable cause-and-effect action.','2026-10-06 20:23:23.087742',3,1);
+INSERT INTO `core_communitycomment` VALUES (5,'خطوة ممتازة جداً أبا ريان ونهج سليم! جعل الطفل شريكاً في الخطوة والعد التنازلي يزيل عنصر المفاجأة ويمنحه الأمان والشعور بالتحكم، وهذا جوهر برامج التكامل الحسي والعلاج السلوكي.','2026-10-18 21:32:49.536952',17,5);
 /*!40000 ALTER TABLE `core_communitycomment` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -360,7 +336,7 @@ CREATE TABLE `core_communitypost` (
   KEY `core_communitypost_moderation_status_bc3daf5f` (`moderation_status`),
   KEY `core_communitypost_created_at_e0582901` (`created_at`),
   CONSTRAINT `core_communitypost_author_id_25b1c962_fk_core_user_id` FOREIGN KEY (`author_id`) REFERENCES `core_user` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -369,8 +345,39 @@ CREATE TABLE `core_communitypost` (
 
 LOCK TABLES `core_communitypost` WRITE;
 /*!40000 ALTER TABLE `core_communitypost` DISABLE KEYS */;
-INSERT INTO `core_communitypost` VALUES (1,'Sensory Regulation','Effective strategies for managing loud household noises?','Hello fellow parents! We recently started using a 3-minute visual timer before blending or vacuuming, and it has greatly lowered our son\'s distress. What sensory adaptations or routines have worked best in your homes?','APPROVED','2026-10-06 20:23:23.083810','2026-10-06 20:23:23.083835',2);
+INSERT INTO `core_communitypost` VALUES (5,'Sensory Regulation / تنظيم الحواس','طريقة مجربة ومفيدة لتقليل انزعاج الطفل من أصوات الأجهزة المنزلية','السلام عليكم ورحمة الله وبركاته، أردت مشاركة تجربتنا مع ابننا ريان. بدأنا نستخدم مؤقت رملي 3 دقائق قبل تشغيل الخلاط أو المكنسة مع لبس سماعات عازلة، والحمد لله ساعدت جداً في تفادي نوبات البكاء المفاجئة. ما هي الطرق التي ساعدتكم في التعامل مع الحساسية الصوتية؟','APPROVED','2026-10-18 21:32:49.531868','2026-10-18 21:32:49.531892',16);
 /*!40000 ALTER TABLE `core_communitypost` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `core_loginlog`
+--
+
+DROP TABLE IF EXISTS `core_loginlog`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `core_loginlog` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `ip_address` char(39) DEFAULT NULL,
+  `user_agent` varchar(255) NOT NULL,
+  `status` varchar(40) NOT NULL,
+  `login_timestamp` datetime(6) NOT NULL,
+  `user_id` bigint(20) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `core_loginlog_login_timestamp_bc27cd9b` (`login_timestamp`),
+  KEY `core_loginl_user_id_589671_idx` (`user_id`,`login_timestamp`),
+  CONSTRAINT `core_loginlog_user_id_b7276cd5_fk_core_user_id` FOREIGN KEY (`user_id`) REFERENCES `core_user` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `core_loginlog`
+--
+
+LOCK TABLES `core_loginlog` WRITE;
+/*!40000 ALTER TABLE `core_loginlog` DISABLE KEYS */;
+INSERT INTO `core_loginlog` VALUES (5,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0 Safari/537.36 (XAMPP Graduation Demo)','SUCCESS','2026-10-18 21:32:49.541354',16);
+/*!40000 ALTER TABLE `core_loginlog` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -392,7 +399,7 @@ CREATE TABLE `core_report` (
   KEY `core_report_generat_60c719_idx` (`generated_at`),
   KEY `core_report_generated_at_be6be3b6` (`generated_at`),
   CONSTRAINT `core_report_child_id_f4c4b330_fk_core_child_id` FOREIGN KEY (`child_id`) REFERENCES `core_child` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -401,7 +408,7 @@ CREATE TABLE `core_report` (
 
 LOCK TABLES `core_report` WRITE;
 /*!40000 ALTER TABLE `core_report` DISABLE KEYS */;
-INSERT INTO `core_report` VALUES (1,'September 2026 Monthly Progress Summary','Rayan made commendable progress this month in communication autonomy, reaching an 85% success rate with the PECS picture request routine. Sensory distress episodes triggered by household sounds decreased from 4 instances per week to 1 instance following the proactive introduction of noise-reduction headphones and visual countdown cues. Continued collaborative therapy with Dr. Khalid is strongly recommended.','{\"period\": \"September 2026\", \"activities_assigned\": 18, \"activities_completed\": 15, \"completion_rate_pct\": 83.3, \"avg_activity_score\": 87.5, \"behavior_logs_recorded\": 6, \"avg_incident_intensity\": 2.1}','2026-10-06 20:23:23.081242',1);
+INSERT INTO `core_report` VALUES (5,'تقرير المتابعة الشهري - أكتوبر 2026','أظهر الطفل ريان أحمد المنصور تحسناً ملحوظاً خلال هذا الشهر في الاستجابة للمؤقتات البصرية التحذيرية، حيث انخفضت نوبات الانزعاج الصوتي من 4 مرات أسبوعياً إلى نوبة واحدة بعد إدخال سماعات الأذن وركن التهدئة. حقق ريان نسبة إنجاز 90% في جلسات التهدئة بالضغط العميق بتوجيه من د. خالد الغامدي، ويوصى بمواصلة الروتين الموحد.','{\"reporting_period\": \"October 2026\", \"activities_assigned\": 1, \"activities_completed\": 1, \"completion_rate_pct\": 100.0, \"avg_activity_score\": 90.0, \"behavior_incidents_recorded\": 1, \"avg_incident_intensity\": 3.0, \"evaluated_by_specialist\": \"dr.khalid@example.com\"}','2026-10-18 21:32:49.529660',6);
 /*!40000 ALTER TABLE `core_report` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -423,7 +430,7 @@ CREATE TABLE `core_specialistchildassignment` (
   KEY `core_specialistchild_child_id_a222a477_fk_core_chil` (`child_id`),
   CONSTRAINT `core_specialistchild_child_id_a222a477_fk_core_chil` FOREIGN KEY (`child_id`) REFERENCES `core_child` (`id`),
   CONSTRAINT `core_specialistchild_specialist_id_bad98dae_fk_core_user` FOREIGN KEY (`specialist_id`) REFERENCES `core_user` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -432,7 +439,7 @@ CREATE TABLE `core_specialistchildassignment` (
 
 LOCK TABLES `core_specialistchildassignment` WRITE;
 /*!40000 ALTER TABLE `core_specialistchildassignment` DISABLE KEYS */;
-INSERT INTO `core_specialistchildassignment` VALUES (1,1,'2026-10-06 20:23:23.040782',1,3);
+INSERT INTO `core_specialistchildassignment` VALUES (5,1,'2026-10-18 21:32:49.518178',6,17);
 /*!40000 ALTER TABLE `core_specialistchildassignment` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -464,7 +471,7 @@ CREATE TABLE `core_user` (
   UNIQUE KEY `username` (`username`),
   UNIQUE KEY `email` (`email`),
   KEY `core_user_role_eb6b84c1` (`role`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -473,7 +480,7 @@ CREATE TABLE `core_user` (
 
 LOCK TABLES `core_user` WRITE;
 /*!40000 ALTER TABLE `core_user` DISABLE KEYS */;
-INSERT INTO `core_user` VALUES (1,'pbkdf2_sha256$1000000$TrGl4dfL0jijafkXClZZMI$6LTyURdfYNVpC3Z19mF5pFKeKa1yd7jT9VU3so80v1w=',NULL,1,'admin','System','Administrator',1,1,'2026-10-06 20:23:20.464221','admin@socialassistant.org','ADMINISTRATOR',NULL,'{}','2026-10-06 20:23:20.464613','2026-10-06 20:23:21.370758'),(2,'pbkdf2_sha256$1000000$T3zEr2dTG2W68LUSqPbhIK$OSJU20Pz0MKBPXuQln2pQLt68pvJ6NlChamppKChMVo=',NULL,0,'sarah_p','Sarah','Al-Mansoor',0,1,'2026-10-06 20:23:21.425977','sarah.parent@example.com','PARENT','+966501234567','{\"preferred_language\": \"en\", \"support_group\": \"Riyadh ASD Family Circle\", \"contact_preference\": \"email\"}','2026-10-06 20:23:21.426220','2026-10-06 20:23:22.208124'),(3,'pbkdf2_sha256$1000000$kP4w2AcslVyw6LvuE3bWib$im/NbV3tAviH0uPPO04+cFWxabYGo7NgByFXHZwNv+0=',NULL,0,'dr_khalid','Dr. Khalid','Al-Ghamdi',0,1,'2026-10-06 20:23:22.211762','dr.khalid@example.com','SPECIALIST','+966509876543','{\"specialization\": \"Pediatric Behavioral Therapy & Sensory Integration\", \"license_number\": \"KSA-MED-84920\", \"clinic\": \"Center for Child Development & Early Intervention\"}','2026-10-06 20:23:22.212281','2026-10-06 20:23:23.027645');
+INSERT INTO `core_user` VALUES (16,'pbkdf2_sha256$1000000$eJWPsjqgHcKjoBLwuMuSco$tRVS9ycw0O/HB2EyqrLL4ag5RUkKCzLdGtXq74HFlxM=','2026-10-18 21:07:46.010634',0,'ahmed_father','أحمد','المنصور (الأب)',0,1,'2026-10-18 21:32:46.010902','ahmed.father@example.com','PARENT','+966501234567','{\"relationship\": \"FATHER\", \"role_title\": \"\\u0648\\u0644\\u064a \\u0623\\u0645\\u0631 \\u0648\\u0648\\u0627\\u0644\\u062f \\u0627\\u0644\\u0637\\u0641\\u0644 \\u0631\\u064a\\u0627\\u0646\", \"preferred_language\": \"ar\", \"support_group\": \"\\u0645\\u062c\\u0645\\u0648\\u0639\\u0629 \\u0623\\u0647\\u0627\\u0644\\u064a \\u0623\\u0637\\u0641\\u0627\\u0644 \\u0627\\u0644\\u062a\\u0648\\u062d\\u062f - \\u0627\\u0644\\u0631\\u064a\\u0627\\u0636\", \"contact_preference\": \"email\"}','2026-10-18 21:32:46.011728','2026-10-18 21:32:46.893179'),(17,'pbkdf2_sha256$1000000$scgYx6WgaxKkkOmHLl4034$Zor7ZAf0ott5L2jZvbotx2OaMC1PnjDvQD+jTk+yyD4=','2026-10-18 19:32:46.010634',0,'dr_khalid','د. خالد','الغامدي (الدكتور)',0,1,'2026-10-18 21:32:46.905694','dr.khalid@example.com','SPECIALIST','+966509876543','{\"role_title\": \"\\u0623\\u062e\\u0635\\u0627\\u0626\\u064a \\u0639\\u0644\\u0627\\u062c \\u0633\\u0644\\u0648\\u0643\\u064a \\u0648\\u062a\\u0623\\u0647\\u064a\\u0644 \\u0627\\u0636\\u0637\\u0631\\u0627\\u0628 \\u0637\\u064a\\u0641 \\u0627\\u0644\\u062a\\u0648\\u062d\\u062f\", \"specialization\": \"\\u0627\\u0644\\u0639\\u0644\\u0627\\u062c \\u0627\\u0644\\u0633\\u0644\\u0648\\u0643\\u064a \\u0648\\u0627\\u0644\\u062a\\u0643\\u0627\\u0645\\u0644 \\u0627\\u0644\\u062d\\u0633\\u064a \\u0644\\u0644\\u0623\\u0637\\u0641\\u0627\\u0644\", \"clinic\": \"\\u0645\\u0631\\u0643\\u0632 \\u0646\\u0645\\u0648 \\u0627\\u0644\\u0637\\u0641\\u0644 \\u0644\\u0644\\u0631\\u0639\\u0627\\u064a\\u0629 \\u0648\\u0627\\u0644\\u062a\\u0623\\u0647\\u064a\\u0644\", \"license_number\": \"KSA-MED-84920\"}','2026-10-18 21:32:46.906048','2026-10-18 21:32:47.831018'),(18,'pbkdf2_sha256$1000000$LnnOEe1abXuQ5pujKnuHpH$zT9FrXfMbUy/L+RdTvxz9wU0wMIeh1Do/SVuL2U+kVY=','2026-10-17 21:32:46.010634',1,'admin','System','Administrator',1,1,'2026-10-18 21:32:47.832781','admin@socialassistant.org','ADMINISTRATOR',NULL,'{\"role_title\": \"\\u0645\\u062f\\u064a\\u0631 \\u0645\\u0646\\u0635\\u0629 \\u0627\\u0644\\u0645\\u0633\\u0627\\u0639\\u062f \\u0627\\u0644\\u0627\\u062c\\u062a\\u0645\\u0627\\u0639\\u064a\"}','2026-10-18 21:32:47.833149','2026-10-18 21:32:48.700397'),(19,'pbkdf2_sha256$1000000$dnfMkRkR1FiBLi771SoyPZ$vv8QueCgSgrWbCvQjC0TKJxW4swiV3LpwKStUq0fLb4=','2026-10-16 21:32:46.010634',0,'sarah_p','سارة','المنصور',0,1,'2026-10-18 21:32:48.701888','sarah.parent@example.com','PARENT','+966501234568','{\"preferred_language\": \"ar\"}','2026-10-18 21:32:48.702215','2026-10-18 21:32:49.515853');
 /*!40000 ALTER TABLE `core_user` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -579,7 +586,7 @@ CREATE TABLE `django_content_type` (
   `model` varchar(100) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `django_content_type_app_label_model_76bd3d3b_uniq` (`app_label`,`model`)
-) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -588,7 +595,7 @@ CREATE TABLE `django_content_type` (
 
 LOCK TABLES `django_content_type` WRITE;
 /*!40000 ALTER TABLE `django_content_type` DISABLE KEYS */;
-INSERT INTO `django_content_type` VALUES (1,'admin','logentry'),(3,'auth','group'),(2,'auth','permission'),(4,'contenttypes','contenttype'),(6,'core','activity'),(11,'core','activitylog'),(10,'core','aiinteraction'),(9,'core','behaviorlog'),(8,'core','child'),(13,'core','communitycomment'),(12,'core','communitypost'),(14,'core','report'),(15,'core','specialistchildassignment'),(7,'core','user'),(5,'sessions','session');
+INSERT INTO `django_content_type` VALUES (1,'admin','logentry'),(3,'auth','group'),(2,'auth','permission'),(4,'contenttypes','contenttype'),(6,'core','activity'),(11,'core','activitylog'),(10,'core','aiinteraction'),(9,'core','behaviorlog'),(8,'core','child'),(13,'core','communitycomment'),(12,'core','communitypost'),(16,'core','loginlog'),(14,'core','report'),(15,'core','specialistchildassignment'),(7,'core','user'),(5,'sessions','session');
 /*!40000 ALTER TABLE `django_content_type` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -605,7 +612,7 @@ CREATE TABLE `django_migrations` (
   `name` varchar(255) NOT NULL,
   `applied` datetime(6) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=22 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -614,7 +621,7 @@ CREATE TABLE `django_migrations` (
 
 LOCK TABLES `django_migrations` WRITE;
 /*!40000 ALTER TABLE `django_migrations` DISABLE KEYS */;
-INSERT INTO `django_migrations` VALUES (1,'contenttypes','0001_initial','2026-10-06 20:22:22.941082'),(2,'contenttypes','0002_remove_content_type_name','2026-10-06 20:22:22.994257'),(3,'auth','0001_initial','2026-10-06 20:22:23.221847'),(4,'auth','0002_alter_permission_name_max_length','2026-10-06 20:22:23.283017'),(5,'auth','0003_alter_user_email_max_length','2026-10-06 20:22:23.289139'),(6,'auth','0004_alter_user_username_opts','2026-10-06 20:22:23.295253'),(7,'auth','0005_alter_user_last_login_null','2026-10-06 20:22:23.301786'),(8,'auth','0006_require_contenttypes_0002','2026-10-06 20:22:23.304313'),(9,'auth','0007_alter_validators_add_error_messages','2026-10-06 20:22:23.310825'),(10,'auth','0008_alter_user_username_max_length','2026-10-06 20:22:23.316701'),(11,'auth','0009_alter_user_last_name_max_length','2026-10-06 20:22:23.323712'),(12,'auth','0010_alter_group_name_max_length','2026-10-06 20:22:23.336120'),(13,'auth','0011_update_proxy_permissions','2026-10-06 20:22:23.343667'),(14,'auth','0012_alter_user_first_name_max_length','2026-10-06 20:22:23.349883'),(15,'core','0001_initial','2026-10-06 20:22:24.702026'),(16,'admin','0001_initial','2026-10-06 20:22:24.800784'),(17,'admin','0002_logentry_remove_auto_add','2026-10-06 20:22:24.815082'),(18,'admin','0003_logentry_add_action_flag_choices','2026-10-06 20:22:24.828534'),(19,'core','0002_child_relationship','2026-10-06 20:22:24.853647'),(20,'sessions','0001_initial','2026-10-06 20:22:24.882126');
+INSERT INTO `django_migrations` VALUES (1,'contenttypes','0001_initial','2026-10-06 20:22:22.941082'),(2,'contenttypes','0002_remove_content_type_name','2026-10-06 20:22:22.994257'),(3,'auth','0001_initial','2026-10-06 20:22:23.221847'),(4,'auth','0002_alter_permission_name_max_length','2026-10-06 20:22:23.283017'),(5,'auth','0003_alter_user_email_max_length','2026-10-06 20:22:23.289139'),(6,'auth','0004_alter_user_username_opts','2026-10-06 20:22:23.295253'),(7,'auth','0005_alter_user_last_login_null','2026-10-06 20:22:23.301786'),(8,'auth','0006_require_contenttypes_0002','2026-10-06 20:22:23.304313'),(9,'auth','0007_alter_validators_add_error_messages','2026-10-06 20:22:23.310825'),(10,'auth','0008_alter_user_username_max_length','2026-10-06 20:22:23.316701'),(11,'auth','0009_alter_user_last_name_max_length','2026-10-06 20:22:23.323712'),(12,'auth','0010_alter_group_name_max_length','2026-10-06 20:22:23.336120'),(13,'auth','0011_update_proxy_permissions','2026-10-06 20:22:23.343667'),(14,'auth','0012_alter_user_first_name_max_length','2026-10-06 20:22:23.349883'),(15,'core','0001_initial','2026-10-06 20:22:24.702026'),(16,'admin','0001_initial','2026-10-06 20:22:24.800784'),(17,'admin','0002_logentry_remove_auto_add','2026-10-06 20:22:24.815082'),(18,'admin','0003_logentry_add_action_flag_choices','2026-10-06 20:22:24.828534'),(19,'core','0002_child_relationship','2026-10-06 20:22:24.853647'),(20,'sessions','0001_initial','2026-10-06 20:22:24.882126'),(21,'core','0003_alter_child_unique_together_loginlog','2026-10-18 20:54:26.411630');
 /*!40000 ALTER TABLE `django_migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -652,4 +659,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-10-12 17:29:31
+-- Dump completed on 2026-10-19  1:13:22

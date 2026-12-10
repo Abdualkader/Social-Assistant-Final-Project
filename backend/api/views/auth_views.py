@@ -21,7 +21,7 @@ class RegisterView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
-        result = AuthService.register_user(request.data)
+        result = AuthService.register_user(request.data, request=request)
         return success_response(
             data=result,
             message="User account registered successfully.",
@@ -33,12 +33,13 @@ class LoginView(APIView):
     """
     POST /api/v1/auth/login/
     Authenticate credentials and issue a signed JWT access token.
+    Records login event in the database (last_login timestamp and LoginLog audit entry).
     Public endpoint (AllowAny).
     """
     permission_classes = [AllowAny]
 
     def post(self, request):
-        result = AuthService.authenticate_user(request.data)
+        result = AuthService.authenticate_user(request.data, request=request)
         return success_response(
             data=result,
             message="Login successful.",

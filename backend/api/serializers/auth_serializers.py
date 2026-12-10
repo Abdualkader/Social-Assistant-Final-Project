@@ -164,9 +164,10 @@ class UserProfileSerializer(serializers.ModelSerializer):
             'role_display',
             'phone_number',
             'profile_metadata',
+            'last_login',
             'created_at',
         ]
-        read_only_fields = ['id', 'email', 'role', 'role_display', 'created_at']
+        read_only_fields = ['id', 'email', 'role', 'role_display', 'last_login', 'created_at']
 
     def get_name(self, obj):
         return obj.get_full_name() or obj.username
