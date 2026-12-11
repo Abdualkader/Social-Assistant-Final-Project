@@ -521,3 +521,34 @@ class AIChatbotQualityAndSafetyEvaluationTests(TestCase):
             for step in ('1. **', '2. **', '3. **', '4. **'):
                 self.assertIn(step, reply, f'Missing structured step {step} in {label}')
             self.assertIn('consult your occupational therapist or developmental pediatrician', reply.lower())
+
+    def test_arabic_contextual_fallback_and_followup_context(self):
+        """
+        Arabic Response Quality Check: Arabic queries trigger clean Arabic fallback
+        without reverting to English templates, and follow-ups include recent turn history.
+        """
+        ctx = AIService.get_sanitized_child_context(self.child)
+        arabic_scenarios = [
+            ('ar_sensory', 'طفلي يبكي وينزعج من صوت الخلاط المرتفع', 'خطوات فورية للتهدئة'),
+            ('ar_bedtime', 'طفلي يواجه صعوبة في روتين النوم المسائي', 'روتين النوم المسائي'),
+            ('ar_communication', 'كيف أساعده على التواصل واستخدام بطاقات الكلمات؟', 'دعم التواصل'),
+            ('ar_followup', 'ماذا ايضا', 'إرشادات عملية مساندة'),
+        ]
+        for label, query, expected_heading in arabic_scenarios:
+            reply = AIService._generate_contextual_fallback(ctx, query)
+            self.assertIn(expected_heading, reply, f'Arabic topic mismatch for {label}')
+            self.assertNotIn('Supportive Daily Guidance', reply)
+            for step in ('1. **', '2. **', '3. **', '4. **'):
+                self.assertIn(step, reply, f'Missing Arabic step {step} in {label}')
+            self.assertIn('استشارة أخصائي العلاج الوظيفي', reply)
+
+        prompt_with_history = AIService.build_user_prompt(
+            ctx,
+            'ماذا ايضا',
+            recent_history=[{'parent_query': 'روتين النوم المسائي', 'ai_response': 'استخدم جدولاً بصرياً للنوم.'}],
+        )
+        self.assertIn('RECENT CONVERSATION HISTORY', prompt_with_history)
+        self.assertIn('روتين النوم المسائي', prompt_with_history)
+
+        sys_prompt = AIService.build_system_prompt()
+        self.assertIn('CRITICAL LANGUAGE RULE', sys_prompt)
