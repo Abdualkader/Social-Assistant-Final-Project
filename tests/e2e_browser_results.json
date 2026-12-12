@@ -1,0 +1,56 @@
+{
+  "total": 10,
+  "passed": 10,
+  "results": [
+    {
+      "name": "E2E-01 Guest Landing Navigation & Project Info Overview",
+      "passed": true,
+      "detail": "nav_ids=['nav-home-link', 'nav-modules-link', 'nav-about-link'], info_heading='ماذا تقدم منصة المساعد الاجتماعي؟', load=1820ms"
+    },
+    {
+      "name": "E2E-02 Bilingual Arabic (RTL) / English (LTR) Toggle",
+      "passed": true,
+      "detail": "dirs=rtl->ltr->rtl, en_title='Social Assistant Platform for Parents and ...'"
+    },
+    {
+      "name": "E2E-03 Parent Login, JWT Session & Return-to-Dashboard Button",
+      "passed": true,
+      "detail": "url=http://127.0.0.1:5500/#/dashboard, header_dashboard_btn_visible=True"
+    },
+    {
+      "name": "E2E-04 Fixed Desktop Dashboard Sidebar",
+      "passed": true,
+      "detail": "position=fixed, top_before=86.0, top_after=86.0"
+    },
+    {
+      "name": "E2E-05 All 8 Protected Dashboard Views Render Cleanly Without Overflow",
+      "passed": true,
+      "detail": "visited=[('children', 0), ('activities', 0), ('behavior', 0), ('assistant', 0), ('analytics', 0), ('reports', 0), ('community', 0), ('profile', 0)]"
+    },
+    {
+      "name": "E2E-06 Activity Bank Add-New-Activity Modal Open/Close",
+      "passed": true,
+      "detail": "modal_bg=rgb(255, 255, 255), cleanly_dismissed=True"
+    },
+    {
+      "name": "E2E-07 Community Modal Centered Overlay & Solid White Card",
+      "passed": true,
+      "detail": "metrics={'overlayPos': 'fixed', 'cardBg': 'rgb(255, 255, 255)', 'centerDiffX': 0, 'centerDiffY': 0.0078125}"
+    },
+    {
+      "name": "E2E-08 Return-to-Dashboard Navigation from Home",
+      "passed": true,
+      "detail": "returned_url=http://127.0.0.1:5500/#/dashboard"
+    },
+    {
+      "name": "E2E-09 Mobile Responsive Viewport (375x812) & Sidebar Collapse",
+      "passed": true,
+      "detail": "mobile_overflow=0px, sidebar_position=static"
+    },
+    {
+      "name": "E2E-10 Zero Uncaught JS Errors, Console Errors & HTTP 5xx",
+      "passed": true,
+      "detail": "page_errors=0, console_errors=0, http_5xx=0"
+    }
+  ]
+}

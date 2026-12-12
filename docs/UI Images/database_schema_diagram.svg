@@ -1,0 +1,101 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 850 480' width='100%' height='100%'>
+  <defs>
+    <filter id='drop' x='-4%' y='-4%' width='108%' height='108%'>
+      <feDropShadow dx='0' dy='2' stdDeviation='3' flood-opacity='0.08'/>
+    </filter>
+  </defs>
+
+  <rect width='850' height='480' rx='16' fill='#f8fafc' stroke='#e2e8f0' stroke-width='1.5'/>
+  <text x='40' y='38' font-family='Segoe UI, Arial, sans-serif' font-size='18' font-weight='700' fill='#0f172a'>Relational Database Schema &amp; Object-Relational Model (ORM) Mapping</text>
+  <text x='40' y='60' font-family='Segoe UI, Arial, sans-serif' font-size='12' fill='#64748b'>Third Normal Form (3NF) Entity Relationships, Foreign Key Constraints &amp; Class Persistence</text>
+
+  <!-- Entity 1: User -->
+  <g transform='translate(40, 90)'>
+    <rect width='220' height='160' rx='8' fill='#ffffff' stroke='#4f46e5' stroke-width='2' filter='url(#drop)'/>
+    <rect width='220' height='32' rx='8' fill='#4f46e5'/>
+    <text x='15' y='22' font-family='Segoe UI, Arial, sans-serif' font-size='13' font-weight='700' fill='#ffffff'>core_user (User Entity)</text>
+    <text x='15' y='52' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600' fill='#0f172a'>PK: id (BigAutoField)</text>
+    <text x='15' y='72' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#475569'>email (VarChar 255, Unique)</text>
+    <text x='15' y='92' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#475569'>password (VarChar 128)</text>
+    <text x='15' y='112' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#475569'>role (Enum: PARENT, SPEC, ADMIN)</text>
+    <text x='15' y='132' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#475569'>full_name (VarChar 255)</text>
+    <text x='15' y='150' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#94a3b8'>created_at (DateTime)</text>
+  </g>
+
+  <!-- Entity 2: Child -->
+  <g transform='translate(315, 90)'>
+    <rect width='220' height='160' rx='8' fill='#ffffff' stroke='#0ea5e9' stroke-width='2' filter='url(#drop)'/>
+    <rect width='220' height='32' rx='8' fill='#0ea5e9'/>
+    <text x='15' y='22' font-family='Segoe UI, Arial, sans-serif' font-size='13' font-weight='700' fill='#ffffff'>core_child (Child Entity)</text>
+    <text x='15' y='52' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600' fill='#0f172a'>PK: id (BigAutoField)</text>
+    <text x='15' y='72' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#0284c7' font-weight='600'>FK: parent_id -&gt; core_user.id</text>
+    <text x='15' y='92' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#475569'>name (VarChar 150)</text>
+    <text x='15' y='112' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#475569'>birth_date (Date)</text>
+    <text x='15' y='132' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#475569'>support_level (LEVEL_1..3)</text>
+    <text x='15' y='150' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#94a3b8'>gender, clinical_notes (Text)</text>
+  </g>
+
+  <!-- Entity 3: BehaviorLog -->
+  <g transform='translate(590, 90)'>
+    <rect width='220' height='160' rx='8' fill='#ffffff' stroke='#f59e0b' stroke-width='2' filter='url(#drop)'/>
+    <rect width='220' height='32' rx='8' fill='#f59e0b'/>
+    <text x='15' y='22' font-family='Segoe UI, Arial, sans-serif' font-size='13' font-weight='700' fill='#ffffff'>core_behaviorlog</text>
+    <text x='15' y='52' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600' fill='#0f172a'>PK: id (BigAutoField)</text>
+    <text x='15' y='72' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#d97706' font-weight='600'>FK: child_id -&gt; core_child.id</text>
+    <text x='15' y='92' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#475569'>behavior_type (VarChar 100)</text>
+    <text x='15' y='112' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#475569'>intensity (SmallInt 1..5)</text>
+    <text x='15' y='132' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#475569'>antecedent_trigger (Text)</text>
+    <text x='15' y='150' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#94a3b8'>intervention, timestamp</text>
+  </g>
+
+  <!-- Entity 4: Activity -->
+  <g transform='translate(40, 285)'>
+    <rect width='220' height='160' rx='8' fill='#ffffff' stroke='#10b981' stroke-width='2' filter='url(#drop)'/>
+    <rect width='220' height='32' rx='8' fill='#10b981'/>
+    <text x='15' y='22' font-family='Segoe UI, Arial, sans-serif' font-size='13' font-weight='700' fill='#ffffff'>core_activity (Activity Entity)</text>
+    <text x='15' y='52' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600' fill='#0f172a'>PK: id (BigAutoField)</text>
+    <text x='15' y='72' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#475569'>title (VarChar 200)</text>
+    <text x='15' y='92' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#475569'>domain (Sensory, Social..)</text>
+    <text x='15' y='112' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#475569'>difficulty (BEGINNER, INT..)</text>
+    <text x='15' y='132' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#475569'>instructions (Text)</text>
+    <text x='15' y='150' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#94a3b8'>is_published (Boolean)</text>
+  </g>
+
+  <!-- Entity 5: ChildActivity (Join Table) -->
+  <g transform='translate(315, 285)'>
+    <rect width='220' height='160' rx='8' fill='#ffffff' stroke='#8b5cf6' stroke-width='2' filter='url(#drop)'/>
+    <rect width='220' height='32' rx='8' fill='#8b5cf6'/>
+    <text x='15' y='22' font-family='Segoe UI, Arial, sans-serif' font-size='13' font-weight='700' fill='#ffffff'>core_childactivity</text>
+    <text x='15' y='52' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600' fill='#0f172a'>PK: id (BigAutoField)</text>
+    <text x='15' y='72' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#6d28d9' font-weight='600'>FK: child_id -&gt; core_child.id</text>
+    <text x='15' y='92' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#6d28d9' font-weight='600'>FK: activity_id -&gt; core_activity</text>
+    <text x='15' y='112' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#475569'>status (ASSIGNED, COMPL..)</text>
+    <text x='15' y='132' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#475569'>completion_date (DateTime)</text>
+    <text x='15' y='150' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#94a3b8'>engagement_score (1..5)</text>
+  </g>
+
+  <!-- Entity 6: ProgressReport -->
+  <g transform='translate(590, 285)'>
+    <rect width='220' height='160' rx='8' fill='#ffffff' stroke='#ec4899' stroke-width='2' filter='url(#drop)'/>
+    <rect width='220' height='32' rx='8' fill='#ec4899'/>
+    <text x='15' y='22' font-family='Segoe UI, Arial, sans-serif' font-size='13' font-weight='700' fill='#ffffff'>core_progressreport</text>
+    <text x='15' y='52' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600' fill='#0f172a'>PK: id (BigAutoField)</text>
+    <text x='15' y='72' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#db2777' font-weight='600'>FK: child_id -&gt; core_child.id</text>
+    <text x='15' y='92' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#475569'>report_period (WEEKLY, MO..)</text>
+    <text x='15' y='112' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#475569'>aggregated_kpis (JSON)</text>
+    <text x='15' y='132' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#475569'>clinical_recommendations (Text)</text>
+    <text x='15' y='150' font-family='Segoe UI, Arial, sans-serif' font-size='11' fill='#94a3b8'>generated_at (DateTime)</text>
+  </g>
+
+  <!-- Connectors -->
+  <!-- User to Child -->
+  <path d='M 260 170 L 315 170' stroke='#4f46e5' stroke-width='2' marker-end='url(#arrow)' stroke-dasharray='4,4'/>
+  <!-- Child to BehaviorLog -->
+  <path d='M 535 170 L 590 170' stroke='#0ea5e9' stroke-width='2' stroke-dasharray='4,4'/>
+  <!-- Child to ChildActivity -->
+  <path d='M 425 250 L 425 285' stroke='#0ea5e9' stroke-width='2' stroke-dasharray='4,4'/>
+  <!-- Activity to ChildActivity -->
+  <path d='M 260 365 L 315 365' stroke='#10b981' stroke-width='2' stroke-dasharray='4,4'/>
+  <!-- Child to ProgressReport -->
+  <path d='M 500 250 L 500 270 L 620 270 L 620 285' stroke='#0ea5e9' stroke-width='2' fill='none' stroke-dasharray='4,4'/>
+</svg>

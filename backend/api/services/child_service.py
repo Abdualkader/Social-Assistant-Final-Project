@@ -97,6 +97,12 @@ class ChildService:
                     raise ValueError("No parent user available in database to assign child profile.")
                 validated_data['parent'] = first_parent
 
+        target_parent = validated_data.get('parent')
+        name = validated_data.get('name')
+        if target_parent and name and Child.objects.filter(parent=target_parent, name=name).exists():
+            from rest_framework import exceptions
+            raise exceptions.ValidationError({"name": "A child with this name already exists for this parent."})
+
         return Child.objects.create(**validated_data)
 
     @staticmethod

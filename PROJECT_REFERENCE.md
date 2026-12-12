@@ -107,6 +107,7 @@ The project follows a **Decoupled Three-Tier Architecture**:
 
 ```mermaid
 erDiagram
+    USERS ||--o{ LOGIN_LOGS : "authenticates"
     USERS ||--o{ CHILDREN : "parents"
     USERS ||--o{ COMMUNITY_POSTS : "authors"
     USERS ||--o{ COMMUNITY_COMMENTS : "writes"
@@ -126,13 +127,23 @@ erDiagram
         string full_name
         string role "PARENT, SPECIALIST, ADMIN"
         string phone
+        datetime last_login "Updated on every successful authentication"
         datetime created_at
+    }
+
+    LOGIN_LOGS {
+        int id PK
+        int user_id FK
+        string ip_address
+        string user_agent
+        string status "SUCCESS, FAILED"
+        datetime login_timestamp "Audit trail timestamp"
     }
 
     CHILDREN {
         int id PK
         int parent_id FK
-        string name
+        string name "Composite Unique: unique_together(parent_id, name)"
         date date_of_birth
         string diagnosis_level "Level 1, Level 2, Level 3, etc."
         text sensory_notes
@@ -218,6 +229,41 @@ erDiagram
         datetime granted_at
     }
 ```
+
+### 5.1 Defense & Evaluation Schema Compliance (معايير تقييم الدكاترة)
+
+The database schema and sample data have been explicitly structured to fulfill the graduation project committee requirements:
+
+1. **No Table Duplication (أن الطاولات ما تتكرر):**
+   - No redundant parallel tables for parents and doctors. All system actors are unified within the `core_user` table using a discriminator `role` field (`PARENT`, `SPECIALIST`, `ADMIN`), adhering strictly to 3NF relational design.
+2. **Weak Entity Zero Duplication (ويك إنتتي ما فيها تكرار):**
+   - The `core_child` entity is a weak entity fundamentally dependent on its parent user (`parent_id` foreign key with `CASCADE` delete).
+   - Enforced at both database and application layers with composite unique constraint `unique_together = ('parent', 'name')`, preventing duplicate child registrations under the same parent.
+3. **Single Record Demonstration Mode (ون ريكورد لكل طاولة سطر واحد):**
+   - For defense demonstration, the database contains **strictly 1 row per domain table** to allow the committee to inspect every table without clutter:
+     - `core_child`: 1 child (ريان أحمد المنصور)
+     - `core_specialistchildassignment`: 1 assignment (د. خالد الغامدي -> ريان)
+     - `core_activity`: 1 activity (ركن التهدئة الحسي)
+     - `core_activitylog`: 1 log (Score: 90%)
+     - `core_behaviorlog`: 1 log (Sensory overload, Intensity: 3)
+     - `core_aiinteraction`: 1 interaction (Sensory advice query)
+     - `core_report`: 1 report (Monthly progress)
+     - `core_communitypost`: 1 post (Father Ahmed asking for bedtime tips)
+     - `core_communitycomment`: 1 comment (Dr. Khalid advising visual schedule)
+     - `core_loginlog`: 1 login audit record
+4. **One Child, One Father, One Doctor (ون طفل ون أب ون دكتور):**
+   - **Father (أب):** أحمد المنصور (`ahmed.father@example.com`, relationship: `FATHER`)
+   - **Doctor (دكتور):** د. خالد الغامدي (`dr.khalid@example.com`, specialty: `Behavioral & ASD Therapist`)
+   - **Child (طفل):** ريان أحمد المنصور (الابن، تشخيص المستوى الأول)
+5. **Strict Inter-Table Foreign Key Relationships (علاقات واضحة بين الطاولات):**
+   - Every domain table contains explicit, indexed foreign keys interconnecting Users, Children, Specialists, Logs, Activities, Reports, and Community.
+6. **Active Login Recording in Database (تسجيل الدخول يشتغل ويتسجل في الداتا بيس):**
+   - Any login or registration via `/api/auth/login/` immediately updates `core_user.last_login` timestamp **AND** inserts a detailed audit row into `core_loginlog` (`user_id`, `ip_address`, `user_agent`, `status`, `login_timestamp`).
+
+> 📖 **Full Technical Compliance Report:**  
+> For the complete architectural and evaluation documentation of these changes, refer to [docs/DOCTORS_REQUIREMENTS_AND_DATABASE_EDITS.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/DOCTORS_REQUIREMENTS_AND_DATABASE_EDITS.md).
+
+
 
 ---
 

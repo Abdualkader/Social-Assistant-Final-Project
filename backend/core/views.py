@@ -4,11 +4,32 @@ Week 1: Health check endpoint and system status.
 """
 
 from datetime import datetime, timezone
+from pathlib import Path
+from django.conf import settings
+from django.http import HttpResponse, JsonResponse
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework import status
-from django.http import JsonResponse
+
+
+def serve_frontend_index(request):
+    """
+    Serve the SPA frontend entry point (frontend/index.html) at '/'.
+    Enables single-app hosting on PythonAnywhere without a separate frontend server.
+    """
+    index_path = Path(settings.FRONTEND_DIR) / 'index.html'
+    if not index_path.exists():
+        return JsonResponse({
+            "error": "Frontend Not Found",
+            "message": "frontend/index.html could not be located on the server.",
+            "status_code": 404
+        }, status=404)
+
+    html = index_path.read_text(encoding='utf-8')
+    response = HttpResponse(html, content_type='text/html; charset=utf-8')
+    response['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+    return response
 
 @api_view(['GET'])
 @permission_classes([AllowAny])
@@ -34,7 +55,7 @@ def health_check(request):
         "status": "ok",
         "project": "Social Assistant Platform for Parents of Children with ASD",
         "version": "1.0.0",
-        "environment": "development",
+        "environment": "development" if settings.DEBUG else "production",
         "database": {
             "status": db_status,
             "engine": db_engine,

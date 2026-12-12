@@ -15,7 +15,8 @@ from .models import (
     AIInteraction,
     Report,
     CommunityPost,
-    CommunityComment
+    CommunityComment,
+    LoginLog
 )
 
 
@@ -91,3 +92,12 @@ class CommunityPostAdmin(admin.ModelAdmin):
 class CommunityCommentAdmin(admin.ModelAdmin):
     list_display = ('author', 'post', 'created_at')
     search_fields = ('content', 'author__email', 'post__title')
+
+
+@admin.register(LoginLog)
+class LoginLogAdmin(admin.ModelAdmin):
+    list_display = ('user', 'ip_address', 'status', 'login_timestamp')
+    list_filter = ('status', 'login_timestamp')
+    search_fields = ('user__email', 'user__first_name', 'user__last_name', 'ip_address')
+    readonly_fields = ('user', 'ip_address', 'user_agent', 'status', 'login_timestamp')
+

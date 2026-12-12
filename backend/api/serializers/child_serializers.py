@@ -93,5 +93,10 @@ class ChildCreateSerializer(ChildSerializer):
     parent = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.filter(role=User.Role.PARENT),
         required=False,
+        allow_null=True,
         help_text="Parent ID (assigned automatically from authenticated user)"
     )
+
+    class Meta(ChildSerializer.Meta):
+        validators = []  # Bypass serializer UniqueTogetherValidator since parent is injected by ChildService
+

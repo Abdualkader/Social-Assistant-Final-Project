@@ -118,6 +118,7 @@ class Child(models.Model):
         verbose_name = 'Child'
         verbose_name_plural = 'Children'
         ordering = ['name']
+        unique_together = ('parent', 'name')
         indexes = [
             models.Index(fields=['parent']),
             models.Index(fields=['parent', 'name']),
@@ -478,3 +479,52 @@ class CommunityComment(models.Model):
 
     def __str__(self):
         return f"Reply by {self.author.username} on '{self.post.title}'"
+
+
+# ==============================================================================
+# 10. USER LOGIN AUDIT LOG (تسجيل الدخول في الداتا بيس)
+# ==============================================================================
+class LoginLog(models.Model):
+    """
+    Audit log of successful user logins recorded directly in the database.
+    Directly satisfies doctor requirement: 'تسجيل الدخول يشتغل ويتسجل في الداتا بيس'
+    """
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='login_logs',
+        db_index=True,
+        help_text="User who successfully authenticated"
+    )
+    ip_address = models.GenericIPAddressField(
+        null=True,
+        blank=True,
+        help_text="Client IP address recorded during login"
+    )
+    user_agent = models.CharField(
+        max_length=255,
+        blank=True,
+        help_text="Browser/client user-agent signature"
+    )
+    status = models.CharField(
+        max_length=40,
+        default='SUCCESS',
+        help_text="Status of the authentication event (e.g. SUCCESS, REGISTERED_AND_LOGGED_IN)"
+    )
+    login_timestamp = models.DateTimeField(
+        auto_now_add=True,
+        db_index=True,
+        help_text="Exact date and time when login occurred"
+    )
+
+    class Meta:
+        verbose_name = 'Login Log'
+        verbose_name_plural = 'Login Logs'
+        ordering = ['-login_timestamp']
+        indexes = [
+            models.Index(fields=['user', 'login_timestamp']),
+        ]
+
+    def __str__(self):
+        return f"Login: {self.user.email} at {self.login_timestamp:%Y-%m-%d %H:%M:%S} [{self.status}]"
+

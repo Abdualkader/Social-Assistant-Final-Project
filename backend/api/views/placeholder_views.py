@@ -8,6 +8,7 @@ Provides routed foundation endpoints for future roadmap modules:
 - /api/v1/community/ (Week 14)
 """
 
+from django.conf import settings
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from api.responses import success_response
@@ -35,10 +36,14 @@ def api_v1_index(request):
                 "activities": "/api/v1/activities/",
                 "activity_logs": "/api/v1/activity-logs/",
                 "behavior_logs": "/api/v1/behavior-logs/",
+                "ai_assistant": "/api/v1/ai/chat/",
+                "ai_history": "/api/v1/ai/history/",
+                "analytics": "/api/v1/children/{id}/analytics/",
+                "analytics_summary": "/api/v1/analytics/summary/",
+                "reports": "/api/v1/reports/",
+                "child_reports": "/api/v1/children/{id}/reports/",
                 "users_foundation": "/api/v1/users/",
-                "ai_foundation": "/api/v1/ai/",
-                "reports_foundation": "/api/v1/reports/",
-                "community_foundation": "/api/v1/community/",
+                "community_foundation": "/api/community/",
             }
         },
         message="Social Assistant API v1 root catalog."
@@ -153,7 +158,7 @@ def v1_health(request):
             "status": "ok",
             "version": "1.0.0",
             "api_version": "v1",
-            "environment": "development",
+            "environment": "development" if settings.DEBUG else "production",
             "database": {
                 "status": db_status,
                 "engine": db_engine,

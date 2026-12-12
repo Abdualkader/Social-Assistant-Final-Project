@@ -31,7 +31,8 @@ Caring for children with Autism Spectrum Disorder (ASD) requires consistent rout
 ## 2. Technology Stack
 
 * **Backend:** Python 3.13+, Django 5.x, Django REST Framework (DRF), `django-cors-headers`, `python-dotenv`.
-* **Frontend:** Semantic HTML5, Vanilla CSS3 (calm, accessible, sensory-friendly palette), Modern JavaScript (ES Modules).
+* **Frontend:** Semantic HTML5, Vanilla CSS3 (calm, accessible, sensory-friendly palette), Modern JavaScript (ES Modules), Google Fonts (`Plus Jakarta Sans`, `Cairo`, `Tajawal`).
+* **Internationalization (i18n):** Complete bilingual support (Arabic `ar` & English `en`) with dynamic bidirectional layout switching (`dir="rtl"` / `dir="ltr"`), persistent preferences, and zero hardcoded text.
 * **Database:** MySQL / MariaDB (XAMPP on localhost:3306) with automated fallback to SQLite.
 * **Architecture:** Three-Tier Decoupled Architecture (Frontend ↔ RESTful API ↔ Relational Database).
 
@@ -94,7 +95,28 @@ Social Assistant Final Project/
 
 ---
 
-## 5. How to Run the Backend
+## ⚡ 1-Click All-in-One Launcher (Recommended)
+
+To automatically **check requirements, install missing packages, set up the database, and run both Backend & Frontend**:
+
+* **Windows:** Double-click **`start_app.bat`** in the project root.
+* **Or via Terminal (Cross-Platform):**
+  ```bash
+  python run_app.py
+  ```
+
+This script automatically:
+1. Validates Python environment (>= 3.10).
+2. Verifies / creates the virtual environment (`backend/venv`).
+3. Downloads and installs all missing dependencies from `requirements.txt`.
+4. Checks MySQL (port 3306) and starts XAMPP MySQL automatically, with smart fallback to SQLite (`db.sqlite3`).
+5. Applies migrations and seeds initial demonstration data.
+6. Concurrently starts Backend (`http://127.0.0.1:8000/`) and Frontend (`http://127.0.0.1:5500/`).
+7. Opens your web browser automatically to the running platform.
+
+---
+
+## 5. How to Run the Backend (Manual Option)
 
 ### Fast Option (Windows):
 Simply double-click **`run_backend.bat`** in the project root!
@@ -179,25 +201,43 @@ When you open the frontend at `http://127.0.0.1:5500/`, it automatically queries
 
 ---
 
-## 8. Database Architecture & Seed Dataset
+## 8. Database Architecture & Defense Seed Dataset
 
-The system implements a normalized 3NF relational design across 9 core entities:
-* **Users:** Roles (`PARENT`, `SPECIALIST`, `ADMINISTRATOR`) with hashed passwords and profile metadata.
-* **Children:** Linked 1:N with parents, storing diagnosis levels and sensory triggers.
-* **Specialist Assignments:** Grants verified specialists observation privileges over specific children.
-* **Activities:** Categorized catalog (Sensory, Social, Communication, Motor, Daily Living).
-* **Activity Logs:** Resolves M:N relationship between Child and Activity with completion scoring.
-* **Behavior Logs:** Logs incident descriptions, triggers, interventions, and 1–5 intensity levels.
-* **AI Interactions:** Audit log storing parent queries, sanitized context, and educational advice with medical disclaimers.
-* **Reports:** Progress synthesis with JSON metrics (completion rates, average scores).
-* **Community:** Forum posts with moderation approval workflows and threaded comments.
+The system implements a normalized 3NF relational design across 11 core entities, strictly aligned with university committee requirements:
+* **Users (`core_user`):** Unified user entity with roles (`PARENT`, `SPECIALIST`, `ADMINISTRATOR`), hashed passwords, and `last_login` timestamp tracking. Prevents redundant table proliferation.
+* **Login Logs (`core_loginlog`):** Audit trail of every successful authentication and registration session (`user_id`, `ip_address`, `user_agent`, `status`, `login_timestamp`).
+* **Children (`core_child`):** Weak entity dependent on Parent via `parent_id` FK with composite constraint `unique_together = ('parent', 'name')` to guarantee zero duplication.
+* **Specialist Assignments (`core_specialistchildassignment`):** Explicit M:N relationship link granting specialists observation access over specific children.
+* **Activities (`core_activity`):** Categorized developmental exercises (Sensory, Social, Communication, Motor, Daily Living).
+* **Activity Logs (`core_activitylog`):** Child activity execution, completion status, and scores (0–100%).
+* **Behavior Logs (`core_behaviorlog`):** Incident logging (triggers, context, sensory overload, 1–5 intensity levels, and calming interventions).
+* **AI Interactions (`core_aiinteraction`):** Audit log storing parent queries, sanitized context snapshots, and educational guidance with safety disclaimers.
+* **Reports (`core_report`):** Progress synthesis with structured JSON metrics and qualitative analysis.
+* **Community Posts & Comments (`core_communitypost`, `core_communitycomment`):** Threaded peer support discussions between parents and specialists.
 
-### Default Seed Credentials
-| Role | Email | Password | Details |
-|---|---|---|---|
-| **Admin** | `admin@socialassistant.org` | `AdminPassword123!` | System moderator & staff access |
-| **Parent** | `sarah.parent@example.com` | `ParentPassword123!` | Parent of Rayan (L2) & Lina (L1) |
-| **Specialist** | `dr.khalid@example.com` | `SpecialistPassword123!` | Pediatric behavioral therapist |
+### Defense Demonstration Dataset (1 Row Per Table Mode)
+As requested by the evaluators, the demonstration database is pre-loaded with **strictly 1 record per domain table**:
+* **1 Father (أب):** أحمد المنصور (`ahmed.father@example.com` / `ParentPassword123!`)
+* **1 Doctor (دكتور):** د. خالد الغامدي (`dr.khalid@example.com` / `SpecialistPassword123!`)
+* **1 Child (طفل):** ريان أحمد المنصور (ابن أحمد، تشخيص المستوى الأول)
+* **1 Assignment:** Dr. Khalid assigned to monitor Rayan
+* **1 Activity:** ركن التهدئة الحسي (Sensory Calming Corner)
+* **1 Activity Log:** Rayan completed sensory activity with score 90%
+* **1 Behavior Log:** Sensory overload observation (Intensity 3/5)
+* **1 AI Interaction:** Father Ahmed consulting the AI assistant regarding sensory triggers
+* **1 Progress Report:** Monthly progress report for Rayan
+* **1 Community Post:** Father Ahmed asking about bedtime calming routines
+* **1 Community Comment:** Dr. Khalid advising on visual timers
+* **1 Login Log:** Recorded authentication audit record
+
+### Demonstration Credentials
+| Role | User Name | Email | Password | Details |
+|---|---|---|---|---|
+| **Parent (Father / أب)** | أحمد المنصور | `ahmed.father@example.com` | `ParentPassword123!` | Father of Rayan (Single child demo) |
+| **Specialist (Doctor / دكتور)** | د. خالد الغامدي | `dr.khalid@example.com` | `SpecialistPassword123!` | Behavioral & ASD therapist |
+| **System Admin (مدير النظام)** | System Administrator | `admin@socialassistant.org` | `AdminPassword123!` | System moderator & supervisor |
+| *Legacy Fallback Parent* | سارة المنصور | `sarah.parent@example.com` | `ParentPassword123!` | Preserved for backwards test compatibility |
+
 
 ---
 
@@ -207,38 +247,54 @@ The system implements a normalized 3NF relational design across 9 core entities:
 * **✅ Week 2:** Database design, 3NF schema modeling, migrations, admin portal, and seed dataset.
 * **✅ Week 3:** Backend architecture, API v1 foundation, service layer, serializers, validation, and error envelopes.
 * **✅ Week 4:** Authentication, JWT token lifecycle, password security (PBKDF2/SHA256), and role-based access control (Parent, Specialist, Admin).
-* **✅ Week 5 (Completed):** Parent and child profile module (Full Child CRUD, profile updates, strict ownership authorization, DSM-5 diagnostic tracking, and reference UI alignment).
-* **⏳ Week 6 (Next):** Activity library module.
-* **⏳ Week 7:** Activity assignment and completion tracking.
-* **⏳ Week 8:** Behavior tracking and incident logging.
-* **⏳ Week 9:** AI chatbot integration.
-* **⏳ Week 10:** AI safety guardrails and personalization.
-* **⏳ Week 11:** Progress analytics (Pandas / NumPy).
-* **⏳ Week 12:** Automated progress reports.
-* **⏳ Week 13:** Teacher / Specialist dashboard.
-* **⏳ Week 14:** Community forum and help center.
-* **⏳ Week 15:** Security audit and system integration testing.
+* **✅ Week 5:** Parent and child profile module (Full Child CRUD, profile updates, strict ownership authorization, DSM-5 diagnostic tracking, and reference UI alignment).
+* **✅ Week 6:** Activity Library module (Data-driven categories, multi-field search, difficulty filtering, accessible details page, and 12 clinical developmental activities).
+* **✅ Week 7:** Activity assignment and completion tracking (Authorized parent & specialist assignment, completion status, 0–100 score validation, child activity history, and interactive modals).
+* **✅ Week 8:** Behavior tracking and incident logging (Controlled intensity scale 1-5, antecedents, interventions, date/intensity filtering, and child profile integration).
+* **✅ Week 9:** AI Assistant & Generative AI Integration (OpenRouter free models, context sanitization, prompt safety guardrails, medical disclaimers, and interactive chat UI).
+* **✅ Week 10:** AI Safety Guardrails, fallback routing, and non-clinical ethics constraints.
+* **✅ Week 11:** Progress Analytics & Metric Calculations (Pandas / NumPy data processing, domain mastery, rolling averages, and developmental trend indicators).
+* **✅ Week 12:** Automated Progress Reports (Narrative synthesis engine, executive metrics snapshot, clinical recommendations, and printable/PDF reports).
+* **✅ Week 13:** Teacher / Specialist Dashboard & Caseload Management (Clinical cockpit, student roster, behavioral alert feeds, direct activity assignment, and Care Team link authorizations).
+* **✅ Week 14 (Completed):** Community Forum & Peer Support Center (Supportive forum discussions, threaded replies, verified specialist insights, category filtering, and administrative moderation).
+* **⏳ Week 15 (Next):** Security audit and system integration testing.
 * **⏳ Week 16:** Final deployment and presentation preparation.
 
 ---
 
 ## 10. Automated Testing
 
-Run the full automated test suite (51 passing tests across schema integrity, API endpoints, authentication, RBAC security, and child profile CRUD):
+Run the full automated test suite (138 passing tests across schema integrity, API endpoints, authentication, RBAC security, child profile CRUD, activity library, activity assignment/completion, behavior logging, AI assistant, progress analytics, progress reports, specialist caseload management, and community forum discussions):
 ```bash
 python backend/manage.py test core api
 ```
 * **Core Tests (9 tests):** Validates 3NF database schema, constraints, cascading rules, and seed verification.
-* **API Tests (42 tests):** Validates registration, password strength, duplicate email handling, login credential checks, JWT signature verification, token expiration, profile retrieval/update, horizontal privilege isolation (anti-IDOR), and complete Child profile CRUD with DSM-5 diagnostic categories and future DOB guards.
+* **API Tests (129 tests):** Validates registration, login credential checks, JWT tokens, RBAC permissions, anti-IDOR horizontal security, Child profile CRUD, Activity Library catalog & search, Activity Assignment & 0-100 Scoring, Behavior Logging with controlled intensity, AI Assistant prompt guardrails & context sanitization, Progress Analytics calculations via Pandas/NumPy, Automated Progress Report synthesis & printable layouts, Specialist Caseload Dashboard & Care Team Link Authorizations, and Community Forum Discussion Threads, Threaded Comments, Category Filters, and Moderation.
 
 ---
 
 ## 11. Documentation Reference
 
+* **👥 Milestone Progress Report (Week 14 - Community Forum & Peer Support Center):**  
+  👉 **[docs/WEEK_14_PROGRESS_REPORT.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/WEEK_14_PROGRESS_REPORT.md)**
+* **🩺 Milestone Progress Report (Week 13 - Specialist / Teacher Dashboard & Caseload Management):**  
+  👉 **[docs/WEEK_13_PROGRESS_REPORT.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/WEEK_13_PROGRESS_REPORT.md)**
+* **🎯 Milestone Progress Report (Week 11 & 12 - Progress Analytics & Automated Reports):**  
+  👉 **[docs/WEEK_11_12_PROGRESS_REPORT.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/WEEK_11_12_PROGRESS_REPORT.md)**
+* **🤖 Milestone Progress Report (Week 9 - AI Assistant & Generative AI Integration):**  
+  👉 **[docs/WEEK_9_PROGRESS_REPORT.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/WEEK_9_PROGRESS_REPORT.md)**
+* **📊 Milestone Progress Report (Week 8 - Behavior Tracking Module):**  
+  👉 **[docs/WEEK_8_PROGRESS_REPORT.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/WEEK_8_PROGRESS_REPORT.md)**
+* **🎯 Milestone Progress Report (Week 7 - Activity Assignment & Completion):**  
+  👉 **[docs/WEEK_7_PROGRESS_REPORT.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/WEEK_7_PROGRESS_REPORT.md)**
+* **📋 Doctors' Evaluation & Database Requirements Documentation (تعديلات لجنة التحكيم والمشرفين):**  
+  👉 **[docs/DOCTORS_REQUIREMENTS_AND_DATABASE_EDITS.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/DOCTORS_REQUIREMENTS_AND_DATABASE_EDITS.md)**
 * **🎓 Mid-Evaluation Interactive Slide Deck (Weeks 1–5):**  
   👉 **[docs/mid_evaluation_presentation.html](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/mid_evaluation_presentation.html)**
 * **📋 Mid-Evaluation Presentation Defense Manual & Committee Script (Weeks 1–5):**  
   👉 **[docs/MID_EVALUATION_PRESENTATION_MANUAL.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/MID_EVALUATION_PRESENTATION_MANUAL.md)**
+* **🧩 Milestone Progress Report (Week 6 - Activity Library):**  
+  👉 **[docs/WEEK_6_PROGRESS_REPORT.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/WEEK_6_PROGRESS_REPORT.md)**
 * Milestone Progress Report (Week 5 - Parent & Child Profiles):  
   👉 **[docs/WEEK_5_PROGRESS_REPORT.md](file:///d:/StudentsKSAProjects/Students/منصه%20لمساعده%20الاطفال/Social%20Assistant%20Final%20Project/docs/WEEK_5_PROGRESS_REPORT.md)**
 * Milestone Progress Presentation (Weeks 1–3 Interactive Slide Deck):  

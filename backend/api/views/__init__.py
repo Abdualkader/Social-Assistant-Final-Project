@@ -7,6 +7,11 @@ from . import (
     activity_log_views,
     placeholder_views,
     auth_views,
+    ai_views,
+    analytics_views,
+    report_views,
+    specialist_views,
+    community_views,
 )
 
 __all__ = [
@@ -16,4 +21,9 @@ __all__ = [
     'activity_log_views',
     'placeholder_views',
     'auth_views',
+    'ai_views',
+    'analytics_views',
+    'report_views',
+    'specialist_views',
+    'community_views',
 ]
