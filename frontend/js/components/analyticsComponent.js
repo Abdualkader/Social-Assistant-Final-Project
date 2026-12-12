@@ -3,9 +3,9 @@
  * Accurate Bilingual AR/EN Metrics, Fixed Average Mastery Card,
  * Timeline Visualizations, and Responsive Layout (no overflow on zoom/mobile).
  */
-import { api } from '../api.js?v=20261207_v9';
-import { i18n, t } from '../i18n.js?v=20261207_v9';
-import { escapeHtml } from '../ui.js?v=20261207_v9';
+import { api } from '../api.js?v=20261211_v10';
+import { i18n, t } from '../i18n.js?v=20261211_v10';
+import { escapeHtml } from '../ui.js?v=20261211_v10';
 
 function tr(key, arFallback, enFallback) {
   const val = t(key);
@@ -230,9 +230,8 @@ export async function renderAnalyticsComponent(container, { selectedChildId = nu
             )}
           </div>
           <div style="display: flex; gap: 6px; flex-wrap: wrap; font-size: 0.76rem;">
-
-            <span class="badge badge-success">${escapeHtml(isAr ? `متقن (≥85%): ${brackets.mastered || 0}` : `Mastered (≥85%): ${brackets.mastered || 0}`)}</span>
-            <span class="badge badge-warning">${escapeHtml(isAr ? `متقدم (60–84%): ${brackets.proficient || 0}` : `Proficient (60–84%): ${brackets.proficient || 0}`)}</span>
+            <span class="badge badge-success">${escapeHtml(isAr ? `متقن (≥80%): ${brackets.mastered || 0}` : `Mastered (≥80%): ${brackets.mastered || 0}`)}</span>
+            <span class="badge badge-warning">${escapeHtml(isAr ? `متقدم (60–79%): ${brackets.proficient || 0}` : `Proficient (60–79%): ${brackets.proficient || 0}`)}</span>
             <span class="badge badge-danger">${escapeHtml(isAr ? `يحتاج دعماً (<60%): ${brackets.needs_support || 0}` : `Needs Support (<60%): ${brackets.needs_support || 0}`)}</span>
           </div>
         </article>

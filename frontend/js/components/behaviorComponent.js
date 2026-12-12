@@ -2,11 +2,11 @@
  * Behavior Tracker Component — Daily Behavior Observation Logs
  * Features "New Behavior" quick entry, intensity & date filters, and bilingual AR/EN UI.
  */
-import { api } from '../api.js?v=20261207_v9';
-import { i18n, t } from '../i18n.js?v=20261207_v9';
-import { escapeHtml, showToast, attachModalDismiss } from '../ui.js?v=20261207_v9';
-import { openBehaviorLogModal } from './behaviorLogModal.js?v=20261207_v9';
-import { openBehaviorDetailModal } from './behaviorDetailModal.js?v=20261207_v9';
+import { api } from '../api.js?v=20261211_v10';
+import { i18n, t } from '../i18n.js?v=20261211_v10';
+import { escapeHtml, showToast, attachModalDismiss } from '../ui.js?v=20261211_v10';
+import { openBehaviorLogModal } from './behaviorLogModal.js?v=20261211_v10';
+import { openBehaviorDetailModal } from './behaviorDetailModal.js?v=20261211_v10';
 
 function tr(key, arFallback, enFallback) {
   const val = t(key);
@@ -73,6 +73,7 @@ export async function renderBehaviorComponent(container, { selectedChildId = nul
             <h1>
               <span aria-hidden="true">📋</span>
               ${escapeHtml(tr('new_behavior', 'سلوك جديد ومتابعة السلوك', 'New Behavior & Daily Tracker'))}
+              <span class="badge-new">${escapeHtml(tr('new_badge', 'جديد', 'New'))}</span>
             </h1>
             <p>${escapeHtml(tr('beh_page_sub', 'سجّل الملاحظات السلوكية، المحفزات البيئية، ومستوى الشدة، واستراتيجيات التهدئة بدقة.', 'Log behavioral observations, environmental triggers, intensity levels, and calming strategies.'))}</p>
           </div>
@@ -265,6 +266,7 @@ export async function renderBehaviorComponent(container, { selectedChildId = nul
           <h2>${escapeHtml(hasFilters ? tr('beh_no_match', 'لا توجد نتائج مطابقة', 'No Matching Observations') : tr('beh_empty_title', 'لا توجد ملاحظات سلوكية بعد', 'No Behavior Observations Yet'))}</h2>
           <p>${escapeHtml(hasFilters ? tr('beh_no_match_desc', 'جرّب تغيير التاريخ أو مستوى الشدة لعرض ملاحظات أخرى.', 'Try clearing or adjusting your active date/intensity filters.') : tr('beh_empty_desc', `سجّل أول ملاحظة سلوكية للطفل ${childObj?.name || ''}.`, `Record the first behavioral observation for ${childObj?.name || 'your child'}.`))}</p>
           <button id="btn-empty-new-beh" type="button" class="btn btn-primary">
+            <span class="badge-new">${escapeHtml(tr('new_badge', 'جديد', 'New'))}</span>
             <span>+ ${escapeHtml(tr('new_behavior', 'سلوك جديد', 'New Behavior'))}</span>
           </button>
         </div>

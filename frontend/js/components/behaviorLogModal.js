@@ -2,9 +2,9 @@
  * Reusable Behavior Observation Log Modal ("New Behavior")
  * Supports logging and editing daily observations with bilingual AR/EN copy.
  */
-import { api } from '../api.js?v=20261207_v9';
-import { i18n, t } from '../i18n.js?v=20261207_v9';
-import { escapeHtml, showToast, attachModalDismiss } from '../ui.js?v=20261207_v9';
+import { api } from '../api.js?v=20261211_v10';
+import { i18n, t } from '../i18n.js?v=20261211_v10';
+import { escapeHtml, showToast, attachModalDismiss } from '../ui.js?v=20261211_v10';
 
 function tr(key, arFallback, enFallback) {
   const val = t(key);
@@ -46,6 +46,7 @@ export function openBehaviorLogModal({ child, log = null, onSaved, onClosed }) {
         <h2 id="modal-behavior-title" class="modal-title" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
           <span>${isEditing ? '✏️' : '📝'}</span>
           <span>${escapeHtml(isEditing ? tr('beh_edit_title', 'تعديل الملاحظة السلوكية', 'Edit Behavior Observation') : tr('new_behavior', 'سلوك جديد', 'New Behavior'))}</span>
+          ${!isEditing ? `<span class="badge-new">${escapeHtml(tr('new_badge', 'جديد', 'New'))}</span>` : ''}
         </h2>
         <button type="button" class="modal-close-btn" id="btn-close-behavior-modal" aria-label="${escapeHtml(t('close'))}">&times;</button>
       </div>

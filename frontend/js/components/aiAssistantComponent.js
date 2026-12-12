@@ -3,9 +3,9 @@
  * Fully bilingual AR/EN with RTL-aware layout, child context bar,
  * interactive prompt starters, consultation history drawer, and copy feedback.
  */
-import { api } from '../api.js?v=20261207_v9';
-import { i18n, t } from '../i18n.js?v=20261207_v9';
-import { escapeHtml, showToast } from '../ui.js?v=20261207_v9';
+import { api } from '../api.js?v=20261211_v10';
+import { i18n, t } from '../i18n.js?v=20261211_v10';
+import { escapeHtml, showToast } from '../ui.js?v=20261211_v10';
 
 function tr(key, arFallback, enFallback) {
   const val = t(key);

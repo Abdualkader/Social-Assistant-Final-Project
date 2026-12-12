@@ -565,7 +565,7 @@ const translations = {
     'nav.dashboard': 'Dashboard',
     'nav.children': 'My Children',
     'nav.activities': 'Activity Library',
-    'nav.behavior': 'New Behavior Log',
+    'nav.behavior': 'Behavior Log',
     'nav.assistant': 'AI Assistant',
     'nav.analytics': 'Analytics',
     'nav.reports': 'Reports',

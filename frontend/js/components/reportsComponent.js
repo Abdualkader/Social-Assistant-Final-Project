@@ -3,9 +3,9 @@
  * Supports generating, inspecting, printing, and deleting structured bilingual AR/EN reports.
  * Uses unified centered .modal-overlay / .modal-card dialogs.
  */
-import { api } from '../api.js?v=20261207_v9';
-import { i18n, t } from '../i18n.js?v=20261207_v9';
-import { escapeHtml, showToast, attachModalDismiss } from '../ui.js?v=20261207_v9';
+import { api } from '../api.js?v=20261211_v10';
+import { i18n, t } from '../i18n.js?v=20261211_v10';
+import { escapeHtml, showToast, attachModalDismiss } from '../ui.js?v=20261211_v10';
 
 function tr(key, arFallback, enFallback) {
   const val = t(key);
@@ -189,7 +189,7 @@ export async function renderReportsComponent(container, { selectedChildId = null
     const isAr = i18n.getLang() === 'ar';
     const rChild = childrenList.find((c) => c.id === (rep.child || rep.child_id));
     const childName = rep.child_name || rChild?.name || tr('assign_child_label', 'طفل', 'Child');
-    const summaryData = rep.summary_metrics || rep.summary_data || rep.metrics_snapshot || {};    
+    const summaryData = rep.summary_data || rep.metrics_snapshot || {};
     const actSnap = summaryData.activities || summaryData.activities_summary || {};
     const behSnap = summaryData.behaviors || summaryData.behaviors_summary || {};
 

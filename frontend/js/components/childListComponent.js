@@ -3,8 +3,8 @@
  * Bilingual (AR/EN), responsive grid, and accessible delete confirmation modal.
  */
 
-import { i18n, t } from '../i18n.js?v=20261207_v9';
-import { escapeHtml, attachModalDismiss } from '../ui.js?v=20261207_v9';
+import { i18n, t } from '../i18n.js?v=20261211_v10';
+import { escapeHtml, attachModalDismiss } from '../ui.js?v=20261211_v10';
 
 export function renderChildListComponent(container, { children = [], onAddChild, onViewChild, onEditChild, onDeleteChild }) {
   container.innerHTML = `

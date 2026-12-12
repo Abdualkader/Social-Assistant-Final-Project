@@ -3,9 +3,9 @@
  * Bilingual (AR/EN), Escape/backdrop dismissible, client & server validation.
  */
 
-import { api } from '../api.js?v=20261207_v9';
-import { i18n, t } from '../i18n.js?v=20261207_v9';
-import { escapeHtml, attachModalDismiss } from '../ui.js?v=20261207_v9';
+import { api } from '../api.js?v=20261211_v10';
+import { i18n, t } from '../i18n.js?v=20261211_v10';
+import { escapeHtml, attachModalDismiss } from '../ui.js?v=20261211_v10';
 
 export function openChildModal({ child = null, onSaved, onClosed }) {
   const isEdit = Boolean(child && child.id);

@@ -2,10 +2,10 @@
  * Activity Details Component — Guided Therapeutic Exercise View
  * Full bilingual AR/EN support with clean sensory-friendly card layout
  */
-import { api } from '../api.js?v=20261207_v9';
-import { i18n, t } from '../i18n.js?v=20261207_v9';
-import { escapeHtml, showToast } from '../ui.js?v=20261207_v9';
-import { openActivityAssignModal } from './activityAssignModal.js?v=20261207_v9';
+import { api } from '../api.js?v=20261211_v10';
+import { i18n, t } from '../i18n.js?v=20261211_v10';
+import { escapeHtml, showToast } from '../ui.js?v=20261211_v10';
+import { openActivityAssignModal } from './activityAssignModal.js?v=20261211_v10';
 
 function tr(key, arFallback, enFallback) {
   const val = t(key);

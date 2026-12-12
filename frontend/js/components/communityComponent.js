@@ -4,9 +4,9 @@
  * on a crisp white .modal-card (.modal-overlay) instead of rendering below the feed.
  * Full bilingual AR/EN support + logical RTL/LTR alignment.
  */
-import { api } from '../api.js?v=20261207_v9';
-import { i18n, t } from '../i18n.js?v=20261207_v9';
-import { escapeHtml, showToast, attachModalDismiss } from '../ui.js?v=20261207_v9';
+import { api } from '../api.js?v=20261211_v10';
+import { i18n, t } from '../i18n.js?v=20261211_v10';
+import { escapeHtml, showToast, attachModalDismiss } from '../ui.js?v=20261211_v10';
 
 function tr(key, arFallback, enFallback) {
   const val = t(key);
@@ -85,10 +85,9 @@ export async function renderCommunityComponent(container) {
               ${categories
                 .map(
                   (c) => `
-              <button type="button" class="btn-filter-tab ${activeCategory === c.name ? 'active' : ''}" data-cat="${escapeHtml(c.name)}">
-                ${escapeHtml(localizeCategory(c.name))}
-                <span class="category-count">(${c.posts_count || 0})</span>
-              </button>
+                <button type="button" class="btn-filter-tab ${activeCategory === c.code ? 'active' : ''}" data-cat="${escapeHtml(c.code)}">
+                  ${escapeHtml(localizeCategory(c.code, c.label))}
+                </button>
               `
                 )
                 .join('')}
@@ -308,7 +307,7 @@ export async function renderCommunityComponent(container) {
                 ${categories
                   .map(
                     (c) =>
-                      `<option value="${escapeHtml(c.name)}" ${(editPost?.category || categories[0]?.name) === c.name ? 'selected' : ''}>${escapeHtml(c.name)} (${c.posts_count || 0})</option>`
+                      `<option value="${escapeHtml(c.code)}" ${(editPost?.category || 'SENSORY') === c.code ? 'selected' : ''}>${escapeHtml(localizeCategory(c.code, c.label))}</option>`
                   )
                   .join('')}
               </select>

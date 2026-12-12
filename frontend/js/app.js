@@ -3,8 +3,8 @@
  * Bilingual (Arabic RTL / English LTR) initialization, mobile menu drawer, and routing.
  */
 
-import { Router } from './router.js?v=20261207_v9';
-import { i18n, t } from './i18n.js?v=20261207_v9';
+import { Router } from './router.js?v=20261211_v10';
+import { i18n, t } from './i18n.js?v=20261211_v10';
 
 document.addEventListener('DOMContentLoaded', () => {
   const appContainer = document.getElementById('app');

@@ -3,14 +3,14 @@
  * Full bilingual AR/EN UI with New Behavior triggers, sensory profile,
  * assigned activities, and behavior observation logs.
  */
-import { api } from '../api.js?v=20261207_v9';
-import { i18n, t } from '../i18n.js?v=20261207_v9';
-import { escapeHtml, showToast, attachModalDismiss } from '../ui.js?v=20261207_v9';
-import { openActivityAssignModal } from './activityAssignModal.js?v=20261207_v9';
-import { openActivityCompleteModal } from './activityCompleteModal.js?v=20261207_v9';
-import { openBehaviorLogModal } from './behaviorLogModal.js?v=20261207_v9';
-import { openBehaviorDetailModal } from './behaviorDetailModal.js?v=20261207_v9';
-import { openSpecialistLinkModal } from './specialistLinkModal.js?v=20261207_v9';
+import { api } from '../api.js?v=20261211_v10';
+import { i18n, t } from '../i18n.js?v=20261211_v10';
+import { escapeHtml, showToast, attachModalDismiss } from '../ui.js?v=20261211_v10';
+import { openActivityAssignModal } from './activityAssignModal.js?v=20261211_v10';
+import { openActivityCompleteModal } from './activityCompleteModal.js?v=20261211_v10';
+import { openBehaviorLogModal } from './behaviorLogModal.js?v=20261211_v10';
+import { openBehaviorDetailModal } from './behaviorDetailModal.js?v=20261211_v10';
+import { openSpecialistLinkModal } from './specialistLinkModal.js?v=20261211_v10';
 
 function tr(key, arFallback, enFallback) {
   const val = t(key);
@@ -129,8 +129,9 @@ export function renderChildDetailsComponent(container, childId, { onBack, onEdit
           <button id="btn-assign-activity-hero" type="button" class="btn btn-primary btn-sm">
             <span aria-hidden="true">🎯</span> ${escapeHtml(tr('activity.assign_to_child', 'تعيين نشاط', 'Assign Activity'))}
           </button>
-          <button id="btn-log-behavior-hero" type="button" class="btn btn-outline btn-sm">
-            <span aria-hidden="true">📝</span> ${escapeHtml(tr('nav.behavior', 'سجل السلوك', 'New Behavior'))}
+          <button id="btn-log-behavior-hero" type="button" class="btn btn-secondary btn-sm">
+            <span class="badge-new">${escapeHtml(tr('new_badge', 'جديد', 'New'))}</span>
+            <span>${escapeHtml(tr('new_behavior', 'سلوك جديد', 'New Behavior'))}</span>
           </button>
           <a href="#/assistant?child_id=${child.id}" class="btn btn-outline btn-sm">
             <span aria-hidden="true">🤖</span> ${escapeHtml(t('nav_ai_assistant'))}
@@ -273,8 +274,9 @@ export function renderChildDetailsComponent(container, childId, { onBack, onEdit
               )}
             </p>
           </div>
-          <button id="btn-record-behavior-section" type="button" class="btn btn-primary btn-sm">            
-          <span>+ ${escapeHtml(tr('new_behavior', 'سلوك جديد', 'New Behavior'))}</span>
+          <button id="btn-record-behavior-section" type="button" class="btn btn-primary btn-sm">
+            <span class="badge-new">${escapeHtml(tr('new_badge', 'جديد', 'New'))}</span>
+            <span>+ ${escapeHtml(tr('new_behavior', 'سلوك جديد', 'New Behavior'))}</span>
           </button>
         </div>
 
@@ -362,7 +364,7 @@ export function renderChildDetailsComponent(container, childId, { onBack, onEdit
           <div class="future-module-card card-accent-teal">
             <div class="future-module-header">
               <span style="font-size: 1.4rem;" aria-hidden="true">📊</span>
-              <span class="badge badge-success">${escapeHtml(tr('active', 'مفعل', 'Active'))}</span>
+              <span class="badge badge-primary">${escapeHtml(tr('active', 'مفعل', 'Active'))}</span>
             </div>
             <h3>${escapeHtml(tr('new_behavior', 'سلوك جديد', 'New Behavior'))}</h3>
             <p>${escapeHtml(isAr ? `توثيق المحفزات، مستوى الشدة، واستراتيجيات التهدئة لـ ${child.name}.` : `Log sensory triggers, monitor intensity, and record calming strategies.`)}</p>
@@ -374,7 +376,7 @@ export function renderChildDetailsComponent(container, childId, { onBack, onEdit
           <div class="future-module-card card-accent-primary">
             <div class="future-module-header">
               <span style="font-size: 1.4rem;" aria-hidden="true">📈</span>
-              <span class="badge badge-success">${escapeHtml(tr('active', 'مفعل', 'Active'))}</span>
+              <span class="badge badge-primary">${escapeHtml(tr('active', 'مفعل', 'Active'))}</span>
             </div>
             <h3>${escapeHtml(t('nav_analytics'))}</h3>
             <p>${escapeHtml(isAr ? `تحليلات إحصائية توضح نسب الإتقان ومسارات الاستقرار السلوكي لـ ${child.name}.` : `Visual analytics displaying activity mastery scores and behavioral trends.`)}</p>
@@ -398,7 +400,7 @@ export function renderChildDetailsComponent(container, childId, { onBack, onEdit
           <div class="future-module-card card-accent-primary">
             <div class="future-module-header">
               <span style="font-size: 1.4rem;" aria-hidden="true">🤖</span>
-              <span class="badge badge-success">${escapeHtml(tr('active', 'مفعل', 'Active'))}</span>
+              <span class="badge badge-primary">${escapeHtml(tr('active', 'مفعل', 'Active'))}</span>
             </div>
             <h3>${escapeHtml(t('nav_ai_assistant'))}</h3>
             <p>${escapeHtml(isAr ? `استشارات تربوية مخصصة تراعي عمر ${child.name} واحتياجاته الحسية.` : `Empathetic guidance tailored to age, sensory profile, and recent behaviors.`)}</p>
@@ -410,7 +412,7 @@ export function renderChildDetailsComponent(container, childId, { onBack, onEdit
           <div class="future-module-card card-accent-teal">
             <div class="future-module-header">
               <span style="font-size: 1.4rem;" aria-hidden="true">🩺</span>
-              <span class="badge badge-success">${escapeHtml(tr('active', 'مفعل', 'Active'))}</span>
+              <span class="badge badge-neutral">${escapeHtml(tr('active', 'مفعل', 'Active'))}</span>
             </div>
             <h3>${escapeHtml(tr('specialist.care_team_btn', 'فريق الرعاية والمختصين', 'Care Team & Specialists'))}</h3>
             <p>${escapeHtml(isAr ? `إدارة وتفويض الأطباء ومعالجي النطق لمتابعة ملف ${child.name}.` : `Authorize and manage pediatricians and therapists monitoring progress.`)}</p>
@@ -717,6 +719,7 @@ export function renderChildDetailsComponent(container, childId, { onBack, onEdit
               isFiltered
                 ? `<button id="btn-reset-filters-empty" type="button" class="btn btn-outline btn-sm">${escapeHtml(tr('reset_filters', 'إعادة ضبط الفلاتر', 'Clear Filters'))}</button>`
                 : `<button id="btn-record-behavior-empty" type="button" class="btn btn-primary btn-sm">
+                     <span class="badge-new">${escapeHtml(tr('new_badge', 'جديد', 'New'))}</span>
                      <span>+ ${escapeHtml(tr('new_behavior', 'سلوك جديد', 'New Behavior'))}</span>
                    </button>`
             }

@@ -5,7 +5,7 @@
     {
       "name": "E2E-01 Guest Landing Navigation & Project Info Overview",
       "passed": true,
-      "detail": "nav_ids=['nav-home-link', 'nav-modules-link', 'nav-about-link'], info_heading='ماذا تقدم منصة المساعد الاجتماعي؟', load=1820ms"
+      "detail": "nav_ids=['nav-home-link', 'nav-modules-link', 'nav-about-link'], info_heading='ماذا تقدم منصة المساعد الاجتماعي؟', load=3889ms"
     },
     {
       "name": "E2E-02 Bilingual Arabic (RTL) / English (LTR) Toggle",

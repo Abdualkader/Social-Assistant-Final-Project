@@ -4,22 +4,22 @@
  * real database-computed dashboard widgets, and responsive layout across all viewports.
  */
 
-import { api } from './api.js?v=20261207_v9';
-import { i18n, t } from './i18n.js?v=20261207_v9';
-import { escapeHtml, showToast } from './ui.js?v=20261207_v9';
-import { renderProfileComponent } from './components/profileComponent.js?v=20261207_v9';
-import { renderChildListComponent } from './components/childListComponent.js?v=20261207_v9';
-import { renderChildDetailsComponent } from './components/childDetailsComponent.js?v=20261207_v9';
-import { openChildModal } from './components/childFormComponent.js?v=20261207_v9';
-import { renderActivityListComponent } from './components/activityListComponent.js?v=20261207_v9';
-import { renderActivityDetailsComponent } from './components/activityDetailsComponent.js?v=20261207_v9';
-import { renderAIAssistantComponent } from './components/aiAssistantComponent.js?v=20261207_v9';
-import { renderBehaviorComponent } from './components/behaviorComponent.js?v=20261207_v9';
-import { openBehaviorLogModal } from './components/behaviorLogModal.js?v=20261207_v9';
-import { renderAnalyticsComponent } from './components/analyticsComponent.js?v=20261207_v9';
-import { renderReportsComponent } from './components/reportsComponent.js?v=20261207_v9';
-import { renderSpecialistDashboardComponent } from './components/specialistDashboardComponent.js?v=20261207_v9';
-import { renderCommunityComponent } from './components/communityComponent.js?v=20261207_v9';
+import { api } from './api.js?v=20261211_v10';
+import { i18n, t } from './i18n.js?v=20261211_v10';
+import { escapeHtml, showToast } from './ui.js?v=20261211_v10';
+import { renderProfileComponent } from './components/profileComponent.js?v=20261211_v10';
+import { renderChildListComponent } from './components/childListComponent.js?v=20261211_v10';
+import { renderChildDetailsComponent } from './components/childDetailsComponent.js?v=20261211_v10';
+import { openChildModal } from './components/childFormComponent.js?v=20261211_v10';
+import { renderActivityListComponent } from './components/activityListComponent.js?v=20261211_v10';
+import { renderActivityDetailsComponent } from './components/activityDetailsComponent.js?v=20261211_v10';
+import { renderAIAssistantComponent } from './components/aiAssistantComponent.js?v=20261211_v10';
+import { renderBehaviorComponent } from './components/behaviorComponent.js?v=20261211_v10';
+import { openBehaviorLogModal } from './components/behaviorLogModal.js?v=20261211_v10';
+import { renderAnalyticsComponent } from './components/analyticsComponent.js?v=20261211_v10';
+import { renderReportsComponent } from './components/reportsComponent.js?v=20261211_v10';
+import { renderSpecialistDashboardComponent } from './components/specialistDashboardComponent.js?v=20261211_v10';
+import { renderCommunityComponent } from './components/communityComponent.js?v=20261211_v10';
 
 export const routes = {
   '/': renderHomeView,
@@ -299,7 +299,7 @@ export function renderHomeView(container) {
         <article class="card">
           <div class="card-header">
             <div class="card-icon teal" aria-hidden="true">🧩</div>
-            <span class="badge badge-success">${escapeHtml(t('common.active'))}</span>
+            <span class="badge badge-primary">${escapeHtml(t('common.active'))}</span>
           </div>
           <h3>${escapeHtml(t('hero.feat2_title'))}</h3>
           <p style="margin-bottom: 0;">${escapeHtml(t('hero.feat2_desc'))}</p>
@@ -690,6 +690,7 @@ export async function renderDashboardView(container, { tab = 'overview', childId
             <button class="sidebar-nav-item ${currentTab === 'behavior' ? 'active' : ''}" data-tab="behavior">
               <span class="nav-icon" aria-hidden="true">📊</span>
               <span style="flex: 1;">${escapeHtml(t('nav.behavior'))}</span>
+              <span class="badge-new">${escapeHtml(t('behavior.new_badge'))}</span>
             </button>
           </li>
           <li>
@@ -760,6 +761,7 @@ export async function renderDashboardView(container, { tab = 'overview', childId
             <button id="btn-quick-new-behavior" class="btn btn-outline btn-sm" type="button">
               <span aria-hidden="true">📝</span>
               <span>+ ${escapeHtml(t('behavior.log_button'))}</span>
+              <span class="badge-new">${escapeHtml(t('behavior.new_badge'))}</span>
             </button>
 
             ${isSpecialist ? `

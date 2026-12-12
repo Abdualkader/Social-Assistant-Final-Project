@@ -1,0 +1,89 @@
+[
+  {
+    "endpoint": "POST /api/v1/auth/login/ (PBKDF2+JWT)",
+    "runs_ms": [
+      832.68
+    ],
+    "avg_ms": 832.68,
+    "max_ms": 832.68,
+    "status": 200
+  },
+  {
+    "endpoint": "GET /api/health/",
+    "runs_ms": [
+      49.55,
+      25.57,
+      28.43,
+      27.16,
+      28.63
+    ],
+    "avg_ms": 31.87,
+    "max_ms": 49.55,
+    "status": 200
+  },
+  {
+    "endpoint": "GET /api/v1/children/",
+    "runs_ms": [
+      44.49,
+      34.15,
+      61.23,
+      50.53,
+      37.96
+    ],
+    "avg_ms": 45.67,
+    "max_ms": 61.23,
+    "status": 200
+  },
+  {
+    "endpoint": "GET /api/v1/activities/",
+    "runs_ms": [
+      44.71,
+      39.11,
+      49.33,
+      58.05,
+      51.49
+    ],
+    "avg_ms": 48.54,
+    "max_ms": 58.05,
+    "status": 200
+  },
+  {
+    "endpoint": "GET /api/v1/behavior-logs/",
+    "runs_ms": [
+      39.05,
+      49.1,
+      45.61,
+      49.94,
+      42.55
+    ],
+    "avg_ms": 45.25,
+    "max_ms": 49.94,
+    "status": 200
+  },
+  {
+    "endpoint": "GET /api/v1/community/posts/",
+    "runs_ms": [
+      60.88,
+      43.71,
+      68.98,
+      37.63,
+      41.33
+    ],
+    "avg_ms": 50.51,
+    "max_ms": 68.98,
+    "status": 200
+  },
+  {
+    "endpoint": "GET /api/v1/children/22/analytics/",
+    "runs_ms": [
+      69.99,
+      61.31,
+      57.38,
+      49.97,
+      54.15
+    ],
+    "avg_ms": 58.56,
+    "max_ms": 69.99,
+    "status": 200
+  }
+]
